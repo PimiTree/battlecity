@@ -1,7 +1,8 @@
 import {bgRender} from "./bg.ts";
-import {textRender} from "./text.ts";
+
 import {FPS} from "../engine/loop/fpsIndicator.ts";
-import {testTexture} from "./testTexture.ts";
+import {user1} from "./tanks/user.ts";
+import {basicTank1, basicTank2, basicTank3, basicTank4} from "./tanks/basicTank.ts";
 
 
 export const service = [
@@ -11,8 +12,7 @@ export const bg = [
   bgRender,
 ];
 export const top = [
-  // textRender,
-  testTexture,
+  user1
 ];
 
 export const layers = [

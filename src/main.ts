@@ -2,6 +2,7 @@
 import {updateCanvasInternalSize} from "./engine/updateCanvasInternals.ts";
 import {round} from "./engine/loop/round.ts";
 import {RAF} from "./engine/loop/RAF.ts";
+import {globalEvents} from "./contols/globalInputWatchers.ts";
 
 
 
@@ -21,7 +22,9 @@ export const main = () => {
   updateCanvasInternalSize(ctx);
 
   RAF(ctx, round, performance.now());
-  window.addEventListener('resize', () => {
+
+  globalEvents.init();
+  globalEvents.resizeRef.effect(() => {
     updateCanvasInternalSize(ctx)
   })
 }

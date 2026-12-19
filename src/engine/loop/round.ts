@@ -1,4 +1,4 @@
-import {layers} from "../../objects/layers.ts";
+import {layers} from "../../sceneObjects/layers.ts";
 import type {RenderFn} from "../types/types.ts";
 
 export const round: RenderFn = (

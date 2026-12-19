@@ -1,6 +1,7 @@
 export const updateCanvasInternalSize = (
   ctx: CanvasRenderingContext2D
 ) => {
+  console.log('Resize');
   ctx.canvas.width = document.documentElement.clientWidth * window.devicePixelRatio;
   ctx.canvas.height = document.documentElement.clientHeight * window.devicePixelRatio;
   ctx.setTransform(
