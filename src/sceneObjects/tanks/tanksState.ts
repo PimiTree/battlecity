@@ -13,20 +13,21 @@ const movingMap = {
   down: 'dy',
   left: 'dx',
   right: 'dx'
-}
+} as const
 
 const signMap = {
   top: -1,
   down: +1,
   left: -1,
   right:  +1
-}
+} as const
 
 
 export const tankStateFactory = (
   dx: number,
   dy: number,
   framesSet: FramesSet,
+  speed: number = 1,
   lvl?: LVL,
   direction?: MoveDirection,
   isMoving?: boolean
@@ -39,6 +40,7 @@ export const tankStateFactory = (
     dy: dy,
     maxFrame: 1,
     lasts: 100,
+    speed: speed,
     lvl: lvl ?? 1,
     moveDirection: direction ?? 'top',
     movingInputSequence: [],
@@ -49,8 +51,8 @@ export const tankStateFactory = (
       if (this.isMoving) {
         const parameter = movingMap[this.moveDirection];
         const sign = signMap[this.moveDirection];
-        //@ts-ignore
-        this[parameter] += 2 * sign;
+       
+        this[parameter] += speed * sign;
       }
       return [this.img, ...this.framesSet[this.lvl][this.moveDirection][this.frame], 16, 16, this.dx, this.dy, 50, 50];
     }

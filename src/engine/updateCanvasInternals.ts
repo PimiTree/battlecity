@@ -11,7 +11,7 @@ export const updateCanvasInternalSize = (
     window.devicePixelRatio, 
     0, 
     0);
-  //@ts-ignore
+  // @ts-ignore
   ctx.imageSmoothDisable = true;
   ctx.imageSmoothingEnabled = false;
 }

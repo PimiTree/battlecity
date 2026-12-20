@@ -14,9 +14,10 @@ export interface SceneObjectState {
   lasts: number;
   dx: number;
   dy: number;
+  speed: number;
   lvl: LVL;
   moveDirection: MoveDirection;
-  movingInputSequence: string[];
+  movingInputSequence: MoveDirection[];
   isMoving: boolean;
   framesSet: FramesSet;
   renderObject: (ts: number) => readonly [

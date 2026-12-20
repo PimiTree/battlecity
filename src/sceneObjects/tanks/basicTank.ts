@@ -34,17 +34,17 @@ const armoredTankFrameSets ={
 
 export const basicTank1 = tankRenderFactory()
   .bind(tankStateFactory(
-    50, 125, basicTankFrameSets, 4, 'top', // true
+    50, 125, basicTankFrameSets, 1, 4, 'top', // true
   ))
 export const basicTank2 = tankRenderFactory()
   .bind(tankStateFactory(
-    150, 125, basicTankFrameSets, 4, 'down', true
+    150, 125, basicTankFrameSets, 1, 4, 'down', true
   ))
 export const basicTank3 = tankRenderFactory()
   .bind(tankStateFactory(
-    250, 125, basicTankFrameSets, 4, 'left', true
+    250, 125, basicTankFrameSets, 1, 4, 'left', true
   ))
 export const basicTank4 = tankRenderFactory()
   .bind(tankStateFactory(
-    350, 125, basicTankFrameSets,4, 'right', true
+    350, 125, basicTankFrameSets,1, 4, 'right', true
   ))
