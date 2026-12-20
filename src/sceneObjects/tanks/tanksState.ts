@@ -41,6 +41,7 @@ export const tankStateFactory = (
     lasts: 100,
     lvl: lvl ?? 1,
     moveDirection: direction ?? 'top',
+    movingInputSequence: [],
     isMoving: isMoving ?? false,
     framesSet: framesSet,
     renderObject(ts: number) {
@@ -48,7 +49,7 @@ export const tankStateFactory = (
       if (this.isMoving) {
         const parameter = movingMap[this.moveDirection];
         const sign = signMap[this.moveDirection];
-        
+        //@ts-ignore
         this[parameter] += 2 * sign;
       }
       return [this.img, ...this.framesSet[this.lvl][this.moveDirection][this.frame], 16, 16, this.dx, this.dy, 50, 50];

@@ -10,7 +10,7 @@ const userFrameSet ={
 }
 
 
-const keyMap = new Set([
+const keySet = new Set([
    'KeyS',
    'KeyA',
    'KeyW',
@@ -22,33 +22,31 @@ const userTankState =tankStateFactory(
 ) 
 
 const actionMap = {
-  KeyS() {
-    userTankState.moveDirection = 'down';
-  },
-  KeyA() {
-    userTankState.moveDirection = 'left';
-  },
-  KeyW() {
-    userTankState.moveDirection = 'top';
-  },
-  KeyD() {
-    userTankState.moveDirection = 'right';
-  },
+  KeyS:'down',
+  KeyA:'left',
+  KeyW:'top',
+  KeyD: 'right',
 }
 
 globalEvents.keydownRef.effect(({value: e}) => {
-   if (actionMap[e.code] !== undefined) {
-     userTankState.isMoving = true;
-     actionMap[e.code]();
-   }
+  if (
+    !keySet.has(e.code) 
+    || actionMap[e.code] === undefined 
+    || userTankState.movingInputSequence.includes(actionMap[e.code])
+  ) return;
+  
+  userTankState.isMoving = true;
+
+  userTankState.movingInputSequence.push(actionMap[e.code]);
+  console.log(userTankState.movingInputSequence);
+  userTankState.moveDirection = userTankState.movingInputSequence.at(-1);
 })
 
 globalEvents.keyupRef.effect(({value: e}) => {
-  console.log(e.code);
-   if (keyMap.has(e.code)) {
-     console.log('keuuf');
-     userTankState.isMoving = false;
-   }
+  if (!keySet.has(e.code) || !userTankState.movingInputSequence.includes(actionMap[e.code])) return;
+
+  userTankState.movingInputSequence = userTankState.movingInputSequence.filter((code) => actionMap[e.code] !== code);
+  userTankState.movingInputSequence.length === 0 && (userTankState.isMoving = false);
 })
 
 export const user1 = tankRenderFactory()
