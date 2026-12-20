@@ -57,15 +57,12 @@ export const tankStateFactory = (
         this[parameter] += speed * sign;
         
         const intersectionResult = sceneState.sceneIntersection(
-          //parameter,
           this.dx, this.dy,
           Math.round(14*sceneState.scale), Math.round(15*sceneState.scale)
         );
       
         if (!intersectionResult.pass) {
           this[parameter] -= speed * sign
-          //this[parameter] = intersectionResult.correction;
-          //console.log(intersectionResult.correction);
         }
       }
       return [

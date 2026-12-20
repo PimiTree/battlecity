@@ -43,23 +43,13 @@ export const sceneState = {
     this.ctx.imageSmoothingEnabled = false;
   },
   sceneIntersection(
-    // axis: 'dx' | 'dy',
     x: number, y: number, width: number, height: number
   ) {
-    // const correctionMatrixIndex = {
-    //   dx: [this.xMin - x, x - this.xMax + width],
-    //   dy: [this.yMin - y, y - this.yMax + height]
-    // }[axis].findIndex((el) => el > 0);
-    
     return {
       pass: x >= this.xMin
         && y >= this.yMin
         && x + width <= this.xMax
         && y + height <= this.yMax,
-      // correction: {
-      //   dx: [this.xMin, this.xMax - width],
-      //   dy: [this.yMin, this.yMax - height]
-      // }[axis][correctionMatrixIndex]
     }
   }
 }
