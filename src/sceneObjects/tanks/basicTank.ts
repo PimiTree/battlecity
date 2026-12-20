@@ -25,11 +25,11 @@ const powerTankFrameSets ={
   4: getTank('red', 6),
 }
 
-const armoredTankFrameSets ={
-  1: getTank('silver', 6),
-  2: getTank('yellow', 6),
-  3: getTank('green', 6),
-  4: getTank('red', 6),
+export const armoredTankFrameSets ={
+  1: getTank('silver', 7),
+  2: getTank('yellow', 7),
+  3: getTank('green', 7),
+  4: getTank('red', 7),
 }
 
 export const basicTank1 = tankRenderFactory()

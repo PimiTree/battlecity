@@ -2,10 +2,10 @@ import {bgRender} from "./bg.ts";
 
 import {FPS} from "../engine/loop/fpsIndicator.ts";
 import {user1} from "./tanks/user.ts";
-import {basicTank1, basicTank2, basicTank3, basicTank4} from "./tanks/basicTank.ts";
+import {grid} from "../scene/grid.ts";
 
 
-export const service = [
+export const outCanvas = [
   FPS,
 ];
 export const bg = [
@@ -15,8 +15,13 @@ export const top = [
   user1
 ];
 
+export const serviceLayer = [
+  grid
+]
+
 export const layers = [
-  service,
+  outCanvas,
   bg,
-  top
+  top,
+  serviceLayer
 ]

@@ -4,6 +4,7 @@ import type {RenderFn} from "../../engine/types/types.ts";
 import {sprites} from "../../loader/assets.ts";
 
 import {frameCounter} from "../core.ts";
+import {sceneState} from "../../scene/sceneState.ts";
 
 
 const img = sprites.sprite.img;
@@ -32,6 +33,7 @@ export const tankStateFactory = (
   direction?: MoveDirection,
   isMoving?: boolean
 ): SceneObjectState => {
+  console.log(dx, dy);
   return {
     ts: performance.now(),
     frame: 0,
@@ -51,10 +53,28 @@ export const tankStateFactory = (
       if (this.isMoving) {
         const parameter = movingMap[this.moveDirection];
         const sign = signMap[this.moveDirection];
-       
+
         this[parameter] += speed * sign;
+        
+        const intersectionResult = sceneState.sceneIntersection(
+          //parameter,
+          this.dx, this.dy,
+          Math.round(14*sceneState.scale), Math.round(15*sceneState.scale)
+        );
+      
+        if (!intersectionResult.pass) {
+          this[parameter] -= speed * sign
+          //this[parameter] = intersectionResult.correction;
+          //console.log(intersectionResult.correction);
+        }
       }
-      return [this.img, ...this.framesSet[this.lvl][this.moveDirection][this.frame], 16, 16, this.dx, this.dy, 50, 50];
+      return [
+        this.img, 
+        ...this.framesSet[this.lvl][this.moveDirection][this.frame],
+        14, 15, 
+        this.dx, this.dy, 
+        Math.round(14*sceneState.scale), Math.round(15*sceneState.scale)
+      ];
     }
   }
 }
@@ -65,6 +85,17 @@ export function tankRenderFactory(): RenderFn {
     ctx,
     ts
   ) {
-    ctx.drawImage(...this.renderObject(ts))
+    const objectRect  =this.renderObject(ts); 
+    ctx.drawImage(...objectRect);
+
+    ctx.strokeStyle = 'lime';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(
+      objectRect[5],
+      objectRect[6],
+      objectRect[7],
+      objectRect[8],
+    );
+    ctx.fillStyle = '';
   }
 }

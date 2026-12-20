@@ -1,4 +1,4 @@
-import {main} from "../main.ts";
+import {run} from "../run.ts";
 import {sprites} from "./assets.ts";
 
 export const loadAssets = () => {
@@ -19,7 +19,7 @@ export const loadAssets = () => {
         .then(() => {
           assetsDecoded += 1;
           if (assetsLoaded === entries.length && assetsDecoded === entries.length) {
-            main();
+            run();
           }
         })
         .catch((e) => {
