@@ -12,6 +12,10 @@ export interface SceneObjectState {
   img: HTMLImageElement;
   maxFrame: number;
   lasts: number;
+  xi: number;
+  yi: number;
+  wi: number;
+  hi: number;
   dx: number;
   dy: number;
   speed: number;
@@ -20,6 +24,7 @@ export interface SceneObjectState {
   movingInputSequence: MoveDirection[];
   isMoving: boolean;
   framesSet: FramesSet;
+  get rect(): readonly [number, number, number, number];
   renderObject: (ts: number) => readonly [
     HTMLImageElement, 
     ...Frames[MoveDirection][number], 

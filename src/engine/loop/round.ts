@@ -1,5 +1,6 @@
-import {layers} from "../../sceneObjects/layers.ts";
 import type {RenderFn} from "../types/types.ts";
+
+import {layers} from "../../scene/layers.ts";
 
 export const round: RenderFn = (
   ctx: CanvasRenderingContext2D,

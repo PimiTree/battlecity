@@ -1,8 +1,8 @@
-import {bgRender} from "./bg.ts";
+import {bgRender} from "../sceneObjects/bg.ts";
 
 import {FPS} from "../engine/loop/fpsIndicator.ts";
-import {user1} from "./tanks/user.ts";
-import {grid} from "../scene/grid.ts";
+import {user1} from "../sceneObjects/tanks/user.ts";
+import {grid} from "./grid.ts";
 
 
 export const outCanvas = [

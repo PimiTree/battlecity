@@ -6,19 +6,22 @@ export const sceneState = {
   scale: 1,
   ctx: document.createElement('canvas').getContext('2d')!,
   get size() {
-    return Math.round(this.tCount * this.tPixelSize * sceneState.scale)
+    return this.rescale(this.tCount * this.tPixelSize)
   }, 
   get xMin() {
-    return Math.round((this.ctx.canvas.width - this.size) / 2)
+    return (this.ctx.canvas.width - this.size) / 2
   },
   get xMax() {
-    return Math.round(this.xMin + this.size);
+    return this.xMin + this.size;
   },
   get yMin() {
-    return Math.round((this.ctx.canvas.height - this.size) / 2);
+    return (this.ctx.canvas.height - this.size) / 2;
   },
   get yMax() {
-    return Math.round(this.yMin + this.size);
+    return this.yMin + this.size;
+  },
+  rescale(value: number) {
+    return value * this.scale;
   },
   updateScale() {
     const cHeight = this.ctx.canvas.height;

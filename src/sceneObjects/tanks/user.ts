@@ -1,7 +1,9 @@
+import type {MoveDirection} from "../../types/types.ts";
+
 import {tankRenderFactory, tankStateFactory} from "./tanksState.ts";
 import {getTank} from "../assetMapping.ts";
 import {globalEvents} from "../../contols/globalInputWatchers.ts";
-import type {MoveDirection} from "../../types/types.ts";
+import {sceneState} from "../../scene/sceneState.ts";
 
 const userFrameSet ={
   1: getTank('yellow', 0),
@@ -19,8 +21,10 @@ const keySet = new Set([
 ])
 
 const userTankState = tankStateFactory(
-  450, 500, userFrameSet, 1.5, 1, 'top', //true
-) 
+  sceneState.tPixelSize * 3,
+  sceneState.tPixelSize * 12,
+  userFrameSet, 0.4, 1, 'top', //true
+)
 
 const actionMap: Record<string, MoveDirection> = {
   KeyS:'down',
@@ -57,5 +61,4 @@ globalEvents.keyupRef.effect(({value: e}) => {
   }
 })
 
-export const user1 = tankRenderFactory()
-  .bind(userTankState)
+export const user1 = tankRenderFactory(userTankState);

@@ -25,21 +25,24 @@ const signMap = {
 
 
 export const tankStateFactory = (
-  dx: number,
-  dy: number,
+  xi: number,
+  yi: number,
   framesSet: FramesSet,
   speed: number = 1,
-  lvl?: LVL,
+  lvl: LVL = 1,
   direction?: MoveDirection,
   isMoving?: boolean
 ): SceneObjectState => {
-  console.log(dx, dy);
   return {
     ts: performance.now(),
     frame: 0,
     img: img,
-    dx: dx,
-    dy: dy,
+    xi: xi,
+    yi: yi,
+    wi: 14,
+    hi: 15,
+    dx: 0,
+    dy: 0,
     maxFrame: 1,
     lasts: 100,
     speed: speed,
@@ -48,6 +51,13 @@ export const tankStateFactory = (
     movingInputSequence: [],
     isMoving: isMoving ?? false,
     framesSet: framesSet,
+    get rect(){
+      return [
+        sceneState.rescale(this.xi + this.dx) + sceneState.xMin,
+        sceneState.rescale(this.yi + this.dy) + sceneState.yMin,
+        sceneState.rescale(this.hi), sceneState.rescale(this.wi)
+      ] as const;
+    },
     renderObject(ts: number) {
       frameCounter(this, ts, this.isMoving);
       if (this.isMoving) {
@@ -56,33 +66,31 @@ export const tankStateFactory = (
 
         this[parameter] += speed * sign;
         
-        const intersectionResult = sceneState.sceneIntersection(
-          this.dx, this.dy,
-          Math.round(14*sceneState.scale), Math.round(15*sceneState.scale)
-        );
+        const intersectionResult = sceneState.sceneIntersection(...this.rect);
       
         if (!intersectionResult.pass) {
           this[parameter] -= speed * sign
         }
       }
+
       return [
         this.img, 
         ...this.framesSet[this.lvl][this.moveDirection][this.frame],
-        14, 15, 
-        this.dx, this.dy, 
-        Math.round(14*sceneState.scale), Math.round(15*sceneState.scale)
+        this.wi, this.hi,
+        ...this.rect
       ];
     }
   }
 }
 
-export function tankRenderFactory(): RenderFn {
+export function tankRenderFactory(
+  state: SceneObjectState,
+): RenderFn {
   return function (
-    this: SceneObjectState,
     ctx,
     ts
   ) {
-    const objectRect  =this.renderObject(ts); 
+    const objectRect = state.renderObject(ts);
     ctx.drawImage(...objectRect);
 
     ctx.strokeStyle = 'lime';

@@ -13,12 +13,13 @@ canvas {
   display: block;
   width: calc(100% - 2px);
   height: calc(100% - 2px);
-  /*image-rendering: pixelated;*/
-  /*image-rendering: crisp-edges;*/
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 #FPS {
   position: fixed;
   top: 20px;
   left: 20px;
+  color: white;
 }

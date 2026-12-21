@@ -14,14 +14,14 @@ export const grid: RenderFn = (
   
   for (let i = 0; i <= sceneState.tCount; i++) {
     ctx.fillRect(
-      i *  sceneState.tPixelSize * sceneState.scale + XShift,
+      sceneState.rescale(i *  sceneState.tPixelSize) + XShift,
       YShift,
       1,
-      sceneSize 
+      sceneSize
     )
     ctx.fillRect(
       XShift,
-      i *  sceneState.tPixelSize * sceneState.scale + YShift,
+      sceneState.rescale(i *  sceneState.tPixelSize) + YShift,
       sceneSize,
       1
     )
