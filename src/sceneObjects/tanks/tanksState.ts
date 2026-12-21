@@ -30,7 +30,7 @@ export const tankStateFactory = (
   framesSet: FramesSet,
   speed: number = 1,
   lvl: LVL = 1,
-  direction?: MoveDirection,
+  direction: MoveDirection = 'top',
   isMoving?: boolean
 ): SceneObjectState => {
   return {
