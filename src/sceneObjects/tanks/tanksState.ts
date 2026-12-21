@@ -29,8 +29,8 @@ export const tankStateFactory = (
   yi: number,
   framesSet: FramesSet,
   speed: number = 1,
-  lvl: LVL = 1,
   direction: MoveDirection = 'top',
+  lvl: LVL = 1,
   isMoving?: boolean
 ): SceneObjectState => {
   return {
@@ -65,16 +65,16 @@ export const tankStateFactory = (
         const sign = signMap[this.moveDirection];
 
         this[parameter] += speed * sign;
-        
+
         const intersectionResult = sceneState.sceneIntersection(...this.rect);
-      
+
         if (!intersectionResult.pass) {
           this[parameter] -= speed * sign
         }
       }
 
       return [
-        this.img, 
+        this.img,
         ...this.framesSet[this.lvl][this.moveDirection][this.frame],
         this.wi, this.hi,
         ...this.rect
