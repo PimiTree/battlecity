@@ -1,10 +1,14 @@
 import type {MoveDirection} from "../../types/types.ts";
 
 import {tankRenderFactory, tankStateFactory} from "./tanksState.ts";
-import {getTank} from "../assetMapping.ts";
+import {getTank} from "../../loader/assetMapping.ts";
 import {globalEvents} from "../../contols/globalInputWatchers.ts";
 import {sceneState} from "../../scene/sceneState.ts";
+import {objectRegistry} from "../objectRegistry.ts";
 
+
+
+const userCounterName = {value: 0};
 
 const createUserFactory = (
   keySetIndex: 1 | 2 = 1
@@ -65,10 +69,15 @@ const createUserFactory = (
   const keySet = keySets[keySetIndex - 1];
   const actionMap = actionMaps[keySetIndex - 1];
   const tankState = tankStateFactory(
+    `user-${userCounterName.value}`,
     ...initPositonMap[keySetIndex - 1],
     frameSet, 0.4,
   )
 
+  userCounterName.value += 1;
+  
+  objectRegistry.add(tankState);
+  
   globalEvents.keydownRef.effect(({value: e}) => {
     if (
       !keySet.has(e.code)
@@ -80,7 +89,6 @@ const createUserFactory = (
     tankState.movingInputSequence.push(actionMap[e.code]);
     tankState.moveDirection = actionMap[e.code];
   })
-
   globalEvents.keyupRef.effect(({value: e}) => {
     if (!keySet.has(e.code) || !tankState.movingInputSequence.includes(actionMap[e.code])) return;
 
@@ -96,8 +104,7 @@ const createUserFactory = (
       tankState.moveDirection = lastAction;
     }
   })
-
-
+  
   return tankRenderFactory(tankState);
 }
 

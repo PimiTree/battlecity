@@ -5,6 +5,8 @@ import {sprites} from "../../loader/assets.ts";
 
 import {frameCounter} from "../core.ts";
 import {sceneState} from "../../scene/sceneState.ts";
+import {objectRegistry} from "../objectRegistry.ts";
+import {resolveAABBCollision} from "../../collision/collision.ts";
 
 
 const img = sprites.sprite.img;
@@ -25,6 +27,7 @@ const signMap = {
 
 
 export const tankStateFactory = (
+  name: string,
   xi: number,
   yi: number,
   framesSet: FramesSet,
@@ -34,6 +37,7 @@ export const tankStateFactory = (
   isMoving?: boolean
 ): SceneObjectState => {
   return {
+    name: name,
     ts: performance.now(),
     frame: 0,
     img: img,
@@ -52,33 +56,48 @@ export const tankStateFactory = (
     isMoving: isMoving ?? false,
     framesSet: framesSet,
     get rect(){
-      return [
-        sceneState.rescale(this.xi + this.dx) + sceneState.xMin,
-        sceneState.rescale(this.yi + this.dy) + sceneState.yMin,
-        sceneState.rescale(this.hi), sceneState.rescale(this.wi)
-      ] as const;
+      return  {
+        x: sceneState.rescale(this.xi + this.dx) + sceneState.xMin,
+        y: sceneState.rescale(this.yi + this.dy) + sceneState.yMin,
+        width: sceneState.rescale(this.wi),
+        height: sceneState.rescale(this.hi)
+      };
     },
-    renderObject(ts: number) {
-      frameCounter(this, ts, this.isMoving);
-      if (this.isMoving) {
-        const parameter = movingMap[this.moveDirection];
-        const sign = signMap[this.moveDirection];
-
-        this[parameter] += speed * sign;
-
-        const intersectionResult = sceneState.sceneIntersection(...this.rect);
-
-        if (!intersectionResult.pass) {
-          this[parameter] -= speed * sign
-        }
-      }
-
+    get getDrawParams() {
+      const rect = this.rect;
+      
       return [
         this.img,
         ...this.framesSet[this.lvl][this.moveDirection][this.frame],
         this.wi, this.hi,
-        ...this.rect
-      ];
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height
+      ] as const;
+    },
+    calcFn(ts) {
+      frameCounter(this, ts, this.isMoving);
+      if (!this.isMoving) return;
+      
+      this[movingMap[this.moveDirection]] += this.speed * signMap[this.moveDirection];
+      
+      this.collisionFn();
+    },
+    collisionFn() {
+      const intersectionResult = sceneState.sceneIntersection(this.rect);
+      if (!intersectionResult.pass) {
+        this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
+      }
+      
+      objectRegistry.forEach((objectState) => {
+        if (this === objectState) return;
+    
+        const res = resolveAABBCollision(this.rect, objectState.rect);
+        if (!res.colliding) return;
+        
+        this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
+      })
     }
   }
 }
@@ -90,9 +109,11 @@ export function tankRenderFactory(
     ctx,
     ts
   ) {
-    const objectRect = state.renderObject(ts);
+    // CALC Layer
+    const objectRect = state.getDrawParams;
+    state.calcFn(ts);
+    // Draw Layer
     ctx.drawImage(...objectRect);
-
     ctx.strokeStyle = 'lime';
     ctx.lineWidth = 2;
     ctx.strokeRect(

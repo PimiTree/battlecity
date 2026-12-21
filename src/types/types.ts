@@ -7,6 +7,7 @@ export type MoveDirection = 'top' | 'down' | 'left' | 'right';
 export type LVL = 1 | 2 | 3 | 4;
 
 export interface SceneObjectState {
+  name: string;
   ts: number;
   frame: number;
   img: HTMLImageElement;
@@ -24,8 +25,13 @@ export interface SceneObjectState {
   movingInputSequence: MoveDirection[];
   isMoving: boolean;
   framesSet: FramesSet;
-  get rect(): readonly [number, number, number, number];
-  renderObject: (ts: number) => readonly [
+  get rect(): {
+    x: number;  
+    y: number;  
+    width: number;  
+    height: number;  
+  };  
+  get getDrawParams(): readonly [
     HTMLImageElement, 
     ...Frames[MoveDirection][number], 
     number, 
@@ -34,5 +40,7 @@ export interface SceneObjectState {
     number, 
     number, 
     number, 
-  ]  
+  ];
+  calcFn: (ts: number) => void;
+  collisionFn: () => void;
 }

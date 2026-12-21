@@ -45,14 +45,17 @@ export const sceneState = {
     this.ctx.imageSmoothDisable = true;
     this.ctx.imageSmoothingEnabled = false;
   },
-  sceneIntersection(
-    x: number, y: number, width: number, height: number
-  ) {
+  sceneIntersection(rect: {
+    x: number, 
+    y: number, 
+    width: number, 
+    height: number
+  }) {
     return {
-      pass: x >= this.xMin
-        && y >= this.yMin
-        && x + width <= this.xMax
-        && y + height <= this.yMax,
+      pass: rect.x >= this.xMin
+        && rect.y >= this.yMin
+        && rect.x + rect.width <= this.xMax
+        && rect.y + rect.height <= this.yMax,
     }
   }
 }
