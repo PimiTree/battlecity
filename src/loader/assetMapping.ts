@@ -36,7 +36,7 @@ export const sprites16: Record<string, Point[]> = {
   forest: [[272, 32]],
   ice: [[288, 32]],
   base: [[304, 32], [320, 32]],                                   // alive, destroyed
-  bullet: [[352, 0], [352, 16], [352, 32], [352, 48]],            // top, right, down, left
+  bullet: [[358, 1], [363, 22], [358, 43], [353, 54]],            // top, right, down, left
   spawn: [[256, 96], [272, 96], [288, 96], [304, 96]],
   drop: [[352, 96]],
   // helmet, clock, shovel, star, grenade, tank, gun

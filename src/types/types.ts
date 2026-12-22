@@ -1,13 +1,17 @@
+import type {RenderFn} from "../engine/types/types.ts";
+
 type Frames = Record<MoveDirection, [number, number][]>;
 
-export type FramesSet = Record<LVL, Frames>;
+export type TankFramesSet =  Record<LVL, Frames> 
+export type BulletsFrameSet = Frames;
 
 export type MoveDirection = 'top' | 'down' | 'left' | 'right';
 
 export type LVL = 1 | 2 | 3 | 4;
 
 
-export interface SceneObject {
+
+export interface SceneObject<T> {
   name: string;
   ts: number;
   frame: number;
@@ -18,7 +22,7 @@ export interface SceneObject {
   yi: number;
   wi: number;
   hi: number;
-  framesSet: FramesSet;
+  framesSet: T;
   get rect(): {
     x: number;
     y: number;
@@ -37,7 +41,7 @@ export interface SceneObject {
   ];
 }
 
-export interface MovableSceneObject extends SceneObject {
+export interface MovableSceneObject<T> extends SceneObject<T> {
   dx: number;
   dy: number;
   speed: number;
@@ -48,6 +52,21 @@ export interface MovableSceneObject extends SceneObject {
   collisionFn: () => void;
 }
 
-export interface TankObject extends MovableSceneObject {
+export interface TankObject<T> extends MovableSceneObject<T> {
+  bulletsCount: number;
+  fire(): void;
   lvl: LVL;
+}
+
+export interface BulletObject<T> extends MovableSceneObject<T> {
+  tankObject: TankObject<TankFramesSet> 
+  destroy(): void;
+  emit(): void;
+  renderFn: RenderFn;
+  sideCorrectionMap: {
+    top(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
+    left(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
+    right(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
+    down(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
+  }
 }

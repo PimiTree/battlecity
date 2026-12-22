@@ -1,4 +1,4 @@
-import type {FramesSet, LVL, MoveDirection, TankObject} from "../../types/types.ts";
+import type {LVL, MoveDirection, TankFramesSet, TankObject} from "../../types/types.ts";
 import type {RenderFn} from "../../engine/types/types.ts";
 
 import {sprites} from "../../loader/assets.ts";
@@ -7,35 +7,23 @@ import {frameCounter} from "../core.ts";
 import {sceneState} from "../../scene/sceneState.ts";
 import {objectRegistry} from "../objectRegistry.ts";
 import {resolveAABBCollision} from "../../collision/collision.ts";
+import {movingMap, signMap} from "../../constants.ts";
+import {bulletStateFactory} from "../bullet/bulletState.ts";
 
 
 const img = sprites.sprite.img;
-
-const movingMap = {
-  top: 'dy',
-  down: 'dy',
-  left: 'dx',
-  right: 'dx'
-} as const
-
-const signMap = {
-  top: -1,
-  down: +1,
-  left: -1,
-  right:  +1
-} as const
 
 
 export const tankStateFactory = (
   name: string,
   xi: number,
   yi: number,
-  framesSet: FramesSet,
+  framesSet: TankFramesSet,
   speed: number = 1,
   direction: MoveDirection = 'top',
   lvl: LVL = 1,
   isMoving?: boolean
-): TankObject => {
+): TankObject<TankFramesSet> => {
   return {
     name: name,
     ts: performance.now(),
@@ -55,6 +43,7 @@ export const tankStateFactory = (
     movingInputSequence: [],
     isMoving: isMoving ?? false,
     framesSet: framesSet,
+    bulletsCount: 0,
     get rect(){
       return  {
         x: sceneState.rescale(this.xi + this.dx) + sceneState.xMin,
@@ -98,12 +87,18 @@ export const tankStateFactory = (
         
         this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
       })
+    },
+    fire(){
+      bulletStateFactory(
+        `bullet-${this.name}`,
+        this
+      ).emit();
     }
   }
 }
 
 export function tankRenderFactory(
-  state: TankObject,
+  state: TankObject<TankFramesSet>,
 ): RenderFn {
   return function (
     ctx,
