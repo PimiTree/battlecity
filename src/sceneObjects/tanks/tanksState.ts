@@ -1,4 +1,4 @@
-import type {FramesSet, LVL, MoveDirection, SceneObjectState} from "../../types/types.ts";
+import type {FramesSet, LVL, MoveDirection, TankObject} from "../../types/types.ts";
 import type {RenderFn} from "../../engine/types/types.ts";
 
 import {sprites} from "../../loader/assets.ts";
@@ -35,7 +35,7 @@ export const tankStateFactory = (
   direction: MoveDirection = 'top',
   lvl: LVL = 1,
   isMoving?: boolean
-): SceneObjectState => {
+): TankObject => {
   return {
     name: name,
     ts: performance.now(),
@@ -103,7 +103,7 @@ export const tankStateFactory = (
 }
 
 export function tankRenderFactory(
-  state: SceneObjectState,
+  state: TankObject,
 ): RenderFn {
   return function (
     ctx,

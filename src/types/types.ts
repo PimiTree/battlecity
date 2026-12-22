@@ -6,7 +6,8 @@ export type MoveDirection = 'top' | 'down' | 'left' | 'right';
 
 export type LVL = 1 | 2 | 3 | 4;
 
-export interface SceneObjectState {
+
+export interface SceneObject {
   name: string;
   ts: number;
   frame: number;
@@ -17,30 +18,36 @@ export interface SceneObjectState {
   yi: number;
   wi: number;
   hi: number;
+  framesSet: FramesSet;
+  get rect(): {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  get getDrawParams(): readonly [
+    HTMLImageElement,
+    ...Frames[MoveDirection][number],
+    number,
+    number,
+    number,
+    number,
+    number,
+    number,
+  ];
+}
+
+export interface MovableSceneObject extends SceneObject {
   dx: number;
   dy: number;
   speed: number;
-  lvl: LVL;
+  isMoving: boolean;
   moveDirection: MoveDirection;
   movingInputSequence: MoveDirection[];
-  isMoving: boolean;
-  framesSet: FramesSet;
-  get rect(): {
-    x: number;  
-    y: number;  
-    width: number;  
-    height: number;  
-  };  
-  get getDrawParams(): readonly [
-    HTMLImageElement, 
-    ...Frames[MoveDirection][number], 
-    number, 
-    number, 
-    number, 
-    number, 
-    number, 
-    number, 
-  ];
   calcFn: (ts: number) => void;
   collisionFn: () => void;
+}
+
+export interface TankObject extends MovableSceneObject {
+  lvl: LVL;
 }

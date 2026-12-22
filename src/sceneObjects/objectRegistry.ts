@@ -1,3 +1,3 @@
-import type {SceneObjectState} from "../types/types.ts";
+import type {TankObject} from "../types/types.ts";
 
-export const objectRegistry = new Set<SceneObjectState>();
+export const objectRegistry = new Set<TankObject>();
