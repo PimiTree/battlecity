@@ -93,7 +93,11 @@ export const tankStateFactory = (
         `bullet-${this.name}`,
         this
       ).emit();
-    }
+    },
+    renderFn(){},
+    boundRenderFn(){},
+    emit(){},
+    destroy(){}
   }
 }
 

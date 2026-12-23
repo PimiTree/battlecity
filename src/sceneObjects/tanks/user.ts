@@ -59,8 +59,8 @@ const createUserFactory = (
   ] as const;
 
   const initPositonMap = [
-    [sceneState.tPixelSize * 3,
-      sceneState.tPixelSize * 6],
+    [sceneState.tPixelSize * 6,
+      sceneState.tPixelSize * 12],
     [sceneState.tPixelSize * 9,
       sceneState.tPixelSize * 12]
   ] as const;
@@ -73,7 +73,7 @@ const createUserFactory = (
   const tankState = tankStateFactory(
     `user-${userCounterName.value}`,
     ...initPositonMap[keySetIndex - 1],
-    frameSet, 0.4, 'down'
+    frameSet, 0.4, 'top'
   )
 
   userCounterName.value += 1;
@@ -115,9 +115,7 @@ const createUserFactory = (
   })
 
 
-  requestAnimationFrame(() => {
-    tankState.fire();
-  })
+
   return tankRenderFactory(tankState);
 }
 

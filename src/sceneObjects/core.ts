@@ -1,13 +1,9 @@
-interface SceneObject {
-  ts: number;
-  frame: number;
-  lasts: number;
-  maxFrame: number;
-}
+import type {RenderFn} from "../engine/types/types.ts";
+import type {SceneObject} from "../types/types.ts";
 
 
 export const frameCounter = (
-  obj: SceneObject, 
+  obj: SceneObject<any>,
   ts: number,
   countIf: boolean = true
 ) => {
@@ -17,4 +13,21 @@ export const frameCounter = (
     ? 0
     : obj.frame + 1
   obj.ts = ts;
+}
+
+export const filterLayer = (
+  layer: RenderFn[],
+  renderFn: RenderFn
+) => {
+  const bulletsLocal = layer.filter((fn) => fn !== renderFn);
+  layer.length = 0;
+  layer.push(...bulletsLocal);
+}
+
+export const setObjectToLayer = (
+  sceneObject: SceneObject<any>,
+  layer: RenderFn[]
+) => {
+  if (sceneObject.boundRenderFn === null) sceneObject.boundRenderFn = sceneObject.renderFn.bind(sceneObject);
+  layer.push(sceneObject.boundRenderFn);
 }

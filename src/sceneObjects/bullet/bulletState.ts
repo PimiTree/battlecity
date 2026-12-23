@@ -9,7 +9,10 @@ import {objectRegistry} from "../objectRegistry.ts";
 import {resolveAABBCollision} from "../../collision/collision.ts";
 
 import {movingMap, signMap} from "../../constants.ts";
-import {bullets} from "../../layers/drawLayers.ts";
+import {bulletsLayer} from "../../layers/drawLayers.ts";
+import {filterLayer, setObjectToLayer} from "../core.ts";
+import {bulletDestroyState} from "./bulletDestroyState.ts";
+
 
 
 
@@ -20,8 +23,7 @@ export const bulletStateFactory = (
   source: TankObject<TankFramesSet>,
   speed: number = 1,
 ): BulletObject<BulletsFrameSet> => {
-  
-  
+
   return {
     name: name,
     ts: performance.now(),
@@ -56,7 +58,6 @@ export const bulletStateFactory = (
     },
     get getDrawParams() {
       const rect = this.rect;
-      console.log(this.framesSet);
       return [
         this.img,
         ...this.framesSet[this.moveDirection][this.frame],
@@ -67,7 +68,7 @@ export const bulletStateFactory = (
         rect.height
       ] as const;
     },
-    calcFn(ts) {
+    calcFn() {
       this[movingMap[this.moveDirection]] += this.speed * signMap[this.moveDirection];
 
       this.collisionFn();
@@ -76,16 +77,18 @@ export const bulletStateFactory = (
       const intersectionResult = sceneState.sceneIntersection(this.rect);
       if (!intersectionResult.pass) {
         this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
+        this.destroy();
       }
 
-      // objectRegistry.forEach((objectState) => {
-      //   if (this === objectState) return;
-      //
-      //   const res = resolveAABBCollision(this.rect, objectState.rect);
-      //   if (!res.colliding) return;
-      //
-      //   this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
-      // })
+      objectRegistry.forEach((objectState) => {
+        if (this === objectState || this.tankObject === objectState) return;
+
+        const res = resolveAABBCollision(this.rect, objectState.rect);
+        if (!res.colliding) return;
+
+        this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
+        this.destroy();
+      })
     },
     sideCorrectionMap: {
       top(obj: TankObject<TankFramesSet>, bullet: BulletObject<BulletsFrameSet>) {
@@ -102,26 +105,35 @@ export const bulletStateFactory = (
       }
     },
     destroy() {
-     
-      const bulletsLocal = bullets.filter((fn) => fn !== this.renderFn);
-      bullets.length = 0;
-      bullets.push(...bulletsLocal);
+      if (this.boundRenderFn === null) return;
+
+      filterLayer(bulletsLayer, this.boundRenderFn);
+
       this.tankObject.bulletsCount = 0;
+
+      bulletDestroyState(
+        this.name,
+        this.xi + this.dx, this.yi + this.dy
+      ).emit();
     },
     emit() {
-      if (this.tankObject.bulletsCount > 0) return; 
+      if (this.tankObject.bulletsCount > 0) return;
+
       this.tankObject.bulletsCount += 1;
+
       this.moveDirection = this.tankObject.moveDirection;
+
       const point = this.sideCorrectionMap[this.moveDirection](this.tankObject, this);
       this.xi = point[0];
       this.yi = point[1];
-      // TODO: maybe need .bind(this)
-      bullets.push(this.renderFn.bind(this));
+
+      setObjectToLayer(this, bulletsLayer);
     },
+    boundRenderFn: null,
     renderFn(ctx, ts) {
       const objectRect = this.getDrawParams;
       this.calcFn(ts);
-      ctx.drawImage(...this.getDrawParams);
+      ctx.drawImage(...objectRect);
       ctx.strokeStyle = 'lime';
       ctx.lineWidth = 2;
       ctx.strokeRect(

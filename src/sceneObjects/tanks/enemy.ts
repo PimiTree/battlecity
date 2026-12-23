@@ -44,7 +44,8 @@ const createEnemyFactory = (
     [sceneState.tPixelSize * 12, 1]
   ] as [number, number][];
 
-  const speedMap = [0.3, 0.55, 0.35, 0.2] as const;
+  //const speedMap = [0.3, 0.55, 0.35, 0.2] as const;
+  const speedMap = [0, 0, 0, 0] as const;
 
   const frameSet = framesSets[keySetIndex - 1];
   const tankState = tankStateFactory(
@@ -65,4 +66,4 @@ const createEnemyFactory = (
 }
 
 
-export const enemyTank1 = createEnemyFactory(2, 1);
+export const enemyTank1 = createEnemyFactory(2, 2);

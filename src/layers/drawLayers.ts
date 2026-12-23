@@ -10,28 +10,30 @@ import {enemyTank1} from "../sceneObjects/tanks/enemy.ts";
 import type {RenderFn} from "../engine/types/types.ts";
 
 
-export const outCanvas: RenderFn[] = [
+export const outCanvasLayer: RenderFn[] = [
   FPS,
 ];
-export const bg: RenderFn[] = [
+export const bgLayer: RenderFn[] = [
   bgRender,
 ];
-export const tanks: RenderFn[] = [
+export const tanksLayer: RenderFn[] = [
   user1,
   //user2,
-  //enemyTank1,
+  enemyTank1,
 ];
 
-export const bullets: RenderFn[] = []
+export const bulletsLayer: RenderFn[] = [];
+export const boomLayer: RenderFn[] = [];
 
 export const serviceLayer: RenderFn[] = [
   grid
 ]
 
 export const drawLayers: RenderFn[][] = [
-  outCanvas,
-  bg,
-  tanks,
-  bullets,
+  outCanvasLayer,
+  bgLayer,
+  tanksLayer,
+  bulletsLayer,
+  boomLayer,
   serviceLayer
 ]

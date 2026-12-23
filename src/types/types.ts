@@ -4,6 +4,7 @@ type Frames = Record<MoveDirection, [number, number][]>;
 
 export type TankFramesSet =  Record<LVL, Frames> 
 export type BulletsFrameSet = Frames;
+export type BulletDestroyFrameS = [number, number][];
 
 export type MoveDirection = 'top' | 'down' | 'left' | 'right';
 
@@ -23,6 +24,10 @@ export interface SceneObject<T> {
   wi: number;
   hi: number;
   framesSet: T;
+  destroy(): void;
+  emit(): void;
+  renderFn: RenderFn;
+  boundRenderFn: null | RenderFn;
   get rect(): {
     x: number;
     y: number;
@@ -39,6 +44,7 @@ export interface SceneObject<T> {
     number,
     number,
   ];
+  calcFn: (ts: number) => void;
 }
 
 export interface MovableSceneObject<T> extends SceneObject<T> {
@@ -48,7 +54,6 @@ export interface MovableSceneObject<T> extends SceneObject<T> {
   isMoving: boolean;
   moveDirection: MoveDirection;
   movingInputSequence: MoveDirection[];
-  calcFn: (ts: number) => void;
   collisionFn: () => void;
 }
 
@@ -59,10 +64,7 @@ export interface TankObject<T> extends MovableSceneObject<T> {
 }
 
 export interface BulletObject<T> extends MovableSceneObject<T> {
-  tankObject: TankObject<TankFramesSet> 
-  destroy(): void;
-  emit(): void;
-  renderFn: RenderFn;
+  tankObject: TankObject<TankFramesSet>
   sideCorrectionMap: {
     top(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
     left(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
