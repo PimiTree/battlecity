@@ -1,14 +1,17 @@
 import type {LVL, MoveDirection, TankFramesSet, TankObject} from "../../types/types.ts";
-import type {RenderFn} from "../../engine/types/types.ts";
+
 
 import {sprites} from "../../loader/assets.ts";
 
-import {frameCounter} from "../core.ts";
+import {filterLayer, frameCounter, setObjectToLayer} from "../core.ts";
 import {sceneState} from "../../scene/sceneState.ts";
 import {objectRegistry} from "../objectRegistry.ts";
 import {resolveAABBCollision} from "../../collision/collision.ts";
 import {movingMap, signMap} from "../../constants.ts";
 import {bulletStateFactory} from "../bullet/bulletState.ts";
+import {boomState} from "../boom/boomState.ts";
+import {tanksLayer} from "../../layers/drawLayers.ts";
+import {globalEvents} from "../../contols/globalInputWatchers.ts";
 
 
 const img = sprites.sprite.img;
@@ -94,33 +97,41 @@ export const tankStateFactory = (
         this
       ).emit();
     },
-    renderFn(){},
+    renderFn(ctx, ts){
+      const objectRect = this.getDrawParams;
+      this.calcFn(ts);
+      // Draw Layer
+      ctx.drawImage(...objectRect);
+      ctx.strokeStyle = 'lime';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(
+        objectRect[5],
+        objectRect[6],
+        objectRect[7],
+        objectRect[8],
+      );
+      ctx.fillStyle = '';
+    },
     boundRenderFn(){},
-    emit(){},
-    destroy(){}
+    emit(){
+      this.boundRenderFn = this.renderFn.bind(this);
+      setObjectToLayer(this, tanksLayer);
+    },
+    destroy(){
+      objectRegistry.delete(this);
+      this.boundRenderFn !== null && filterLayer(tanksLayer, this.boundRenderFn);
+      console.log(objectRegistry);
+      if (this.usersEffects !== undefined) {
+        this.usersEffects.keydownRef.forEach((effect) => {
+          globalEvents.keydownRef.effects.delete(effect);
+        })
+        this.usersEffects.keyupRef.forEach((effect) => {
+          globalEvents.keyupRef.effects.delete(effect);
+        })
+      }
+
+      boomState(this.name, this.xi+this.dx+this.wi/2, this.yi+this.dy+this.hi/2, 'full').emit();
+    }
   }
 }
 
-export function tankRenderFactory(
-  state: TankObject<TankFramesSet>,
-): RenderFn {
-  return function (
-    ctx,
-    ts
-  ) {
-    // CALC Layer
-    const objectRect = state.getDrawParams;
-    state.calcFn(ts);
-    // Draw Layer
-    ctx.drawImage(...objectRect);
-    ctx.strokeStyle = 'lime';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(
-      objectRect[5],
-      objectRect[6],
-      objectRect[7],
-      objectRect[8],
-    );
-    ctx.fillStyle = '';
-  }
-}

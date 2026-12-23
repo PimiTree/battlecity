@@ -1,14 +1,20 @@
-import type {MoveDirection} from "../../types/types.ts";
+import type {MoveDirection, TankFramesSet, usersEffects, UserTankObject} from "../../types/types.ts";
 
-import {tankRenderFactory, tankStateFactory} from "./tanksState.ts";
+import {tankStateFactory} from "./tanksState.ts";
 import {getTank} from "../../loader/assetMapping.ts";
 import {globalEvents} from "../../contols/globalInputWatchers.ts";
 import {sceneState} from "../../scene/sceneState.ts";
 import {objectRegistry} from "../objectRegistry.ts";
 
 
+type usersEffectsList = Record<1 | 2, usersEffects>
+
 
 const userCounterName = {value: 0};
+const usersEffects: usersEffectsList = {
+  1: {keydownRef: [], keyupRef: []},
+  2: {keydownRef: [], keyupRef: []}
+}
 
 const createUserFactory = (
   keySetIndex: 1 | 2 = 1
@@ -74,13 +80,17 @@ const createUserFactory = (
     `user-${userCounterName.value}`,
     ...initPositonMap[keySetIndex - 1],
     frameSet, 0.4, 'top'
-  )
+  ) as UserTankObject<TankFramesSet>;
+
+  tankState.usersEffects = usersEffects[keySetIndex];
 
   userCounterName.value += 1;
   
   objectRegistry.add(tankState);
-  
-  globalEvents.keydownRef.effect(({value: e}) => {
+
+
+  usersEffects[keySetIndex].keydownRef.push(
+    ({value: e}) => {
     if (
       !keySet.has(e.code)
       || actionMap[e.code] === undefined
@@ -90,35 +100,39 @@ const createUserFactory = (
     tankState.isMoving = true;
     tankState.movingInputSequence.push(actionMap[e.code]);
     tankState.moveDirection = actionMap[e.code];
-  })
-  globalEvents.keydownRef.effect(({value: e}) => {
+  },
+    ({value: e}) => {
     if (e.code !== fireButtonMap[keySetIndex - 1]) return;
-    
+
     tankState.fire();
-  })
-  
-  
-  globalEvents.keyupRef.effect(({value: e}) => {
-    if (!keySet.has(e.code) || !tankState.movingInputSequence.includes(actionMap[e.code])) return;
+  }
+  )
+  globalEvents.keydownRef.effect(usersEffects[keySetIndex].keydownRef[0]);
+  globalEvents.keydownRef.effect(usersEffects[keySetIndex].keydownRef[1]);
 
-    tankState.movingInputSequence = tankState.movingInputSequence.filter((code) => actionMap[e.code] !== code);
+  usersEffects[keySetIndex].keyupRef.push(
+    ({value: e}) => {
+      if (!keySet.has(e.code) || !tankState.movingInputSequence.includes(actionMap[e.code])) return;
 
-    if (tankState.movingInputSequence.length === 0) {
-      tankState.isMoving = false;
-    } else {
-      const lastAction = tankState.movingInputSequence.at(-1);
+      tankState.movingInputSequence = tankState.movingInputSequence.filter((code) => actionMap[e.code] !== code);
 
-      if (lastAction === undefined) return;
+      if (tankState.movingInputSequence.length === 0) {
+        tankState.isMoving = false;
+      } else {
+        const lastAction = tankState.movingInputSequence.at(-1);
 
-      tankState.moveDirection = lastAction;
+        if (lastAction === undefined) return;
+
+        tankState.moveDirection = lastAction;
+      }
     }
-  })
+  )
+  globalEvents.keyupRef.effect(usersEffects[keySetIndex].keyupRef[0])
 
-
-
-  return tankRenderFactory(tankState);
+  return tankState;
 }
 
-export const user1 = createUserFactory(1);
-//export const user2 = createUserFactory(2);
+createUserFactory(1).emit();
+createUserFactory(2).emit();
+
                               

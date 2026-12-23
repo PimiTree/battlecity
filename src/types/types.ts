@@ -1,10 +1,11 @@
 import type {RenderFn} from "../engine/types/types.ts";
+import type {Effect} from "../lib/reactivity.ts";
 
 type Frames = Record<MoveDirection, [number, number][]>;
 
 export type TankFramesSet =  Record<LVL, Frames> 
 export type BulletsFrameSet = Frames;
-export type BulletDestroyFrameS = [number, number][];
+export type boomFrames = [number, number][];
 
 export type MoveDirection = 'top' | 'down' | 'left' | 'right';
 
@@ -63,6 +64,10 @@ export interface TankObject<T> extends MovableSceneObject<T> {
   lvl: LVL;
 }
 
+export interface UserTankObject<T> extends TankObject<T> {
+  usersEffects: usersEffects
+}
+
 export interface BulletObject<T> extends MovableSceneObject<T> {
   tankObject: TankObject<TankFramesSet>
   sideCorrectionMap: {
@@ -71,4 +76,13 @@ export interface BulletObject<T> extends MovableSceneObject<T> {
     right(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
     down(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
   }
+}
+
+export interface BoomState<T> extends SceneObject<T> {
+  type: 'small' | 'big' | 'full'
+}
+
+export type usersEffects = {
+  keydownRef: Effect<{ value: KeyboardEvent }>[],
+  keyupRef: Effect<{ value: KeyboardEvent }>[]
 }

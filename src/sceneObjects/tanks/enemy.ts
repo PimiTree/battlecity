@@ -1,4 +1,4 @@
-import {tankRenderFactory, tankStateFactory} from "./tanksState.ts";
+import {tankStateFactory} from "./tanksState.ts";
 import {getTank} from "../../loader/assetMapping.ts";
 import {sceneState} from "../../scene/sceneState.ts";
 import {objectRegistry} from "../objectRegistry.ts";
@@ -62,8 +62,8 @@ const createEnemyFactory = (
   // no key control
   // TODO: enemy AI - 3 - 5 sec into random place and 1 - 1.5 sec to user base
 
-  return tankRenderFactory(tankState)
+  return tankState;
 }
 
 
-export const enemyTank1 = createEnemyFactory(2, 2);
+createEnemyFactory(2, 2).emit();

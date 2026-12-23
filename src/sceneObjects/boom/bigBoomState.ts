@@ -1,30 +1,30 @@
-import type {BulletDestroyFrameS, SceneObject} from "../../types/types.ts";
+import type {boomFrames, SceneObject} from "../../types/types.ts";
 import {sprites} from "../../loader/assets.ts";
 import {sceneState} from "../../scene/sceneState.ts";
-import {sprites16} from "../../loader/assetMapping.ts";
+import {bigExplosion} from "../../loader/assetMapping.ts";
 import {filterLayer, frameCounter, setObjectToLayer} from "../core.ts";
 import {boomLayer} from "../../layers/drawLayers.ts";
 
 
 
 const img = sprites.sprite.img;
-export const bulletDestroyState = (
+export const bigBoomState = (
  name: string,
  xi: number,
  yi: number
-): SceneObject<BulletDestroyFrameS> => {
+): SceneObject<boomFrames> => {
   return {
-    name: `destroy-${name}`,
+    name: `destroy-big-${name}`,
     ts:performance.now(),
     frame: 0,
     img: img,
     xi: xi,
     yi: yi,
-    wi: 16,
-    hi: 16,
-    maxFrame: 2,
-    lasts: 19,
-    framesSet: sprites16.smallExplosion,
+    wi: 32,
+    hi: 32,
+    maxFrame: 1,
+    lasts: 60,
+    framesSet: bigExplosion,
     get rect() {
       return  {
         x: sceneState.rescale(this.xi - this.wi/2) + sceneState.xMin,

@@ -11,7 +11,7 @@ import {resolveAABBCollision} from "../../collision/collision.ts";
 import {movingMap, signMap} from "../../constants.ts";
 import {bulletsLayer} from "../../layers/drawLayers.ts";
 import {filterLayer, setObjectToLayer} from "../core.ts";
-import {bulletDestroyState} from "./bulletDestroyState.ts";
+import {boomState} from "../boom/boomState.ts";
 
 
 
@@ -88,6 +88,7 @@ export const bulletStateFactory = (
 
         this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
         this.destroy();
+        objectState.destroy();
       })
     },
     sideCorrectionMap: {
@@ -111,9 +112,9 @@ export const bulletStateFactory = (
 
       this.tankObject.bulletsCount = 0;
 
-      bulletDestroyState(
+      boomState(
         this.name,
-        this.xi + this.dx, this.yi + this.dy
+        this.xi + this.dx, this.yi + this.dy,
       ).emit();
     },
     emit() {
