@@ -1,7 +1,8 @@
 import type {RenderFn} from "../engine/types/types.ts";
 import type {Effect} from "../lib/reactivity.ts";
+import {TankSceneObjectClass} from "../sceneObjects/tanks/tankClass.ts";
 
-type Frames = Record<MoveDirection, [number, number][]>;
+export type Frames = Record<MoveDirection, [number, number][]>;
 
 export type TankFramesSet =  Record<LVL, Frames> 
 export type BulletsFrameSet = Frames;
@@ -48,41 +49,54 @@ export interface SceneObject<T> {
   calcFn: (ts: number) => void;
 }
 
-export interface MovableSceneObject<T> extends SceneObject<T> {
-  dx: number;
-  dy: number;
-  speed: number;
-  isMoving: boolean;
-  moveDirection: MoveDirection;
-  movingInputSequence: MoveDirection[];
-  collisionFn: () => void;
-}
 
-export interface TankObject<T> extends MovableSceneObject<T> {
-  bulletsCount: number;
-  fire(): void;
-  lvl: LVL;
-}
 
-export interface UserTankObject<T> extends TankObject<T> {
-  usersEffects: usersEffects
-}
 
-export interface BulletObject<T> extends MovableSceneObject<T> {
-  tankObject: TankObject<TankFramesSet>
-  sideCorrectionMap: {
-    top(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
-    left(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
-    right(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
-    down(obj: TankObject<TankFramesSet>,bullet: BulletObject<BulletsFrameSet>): [number, number];
-  }
-}
 
-export interface BoomState<T> extends SceneObject<T> {
-  type: 'small' | 'big' | 'full'
-}
 
-export type usersEffects = {
+
+
+export type UsersEffects = {
   keydownRef: Effect<{ value: KeyboardEvent }>[],
   keyupRef: Effect<{ value: KeyboardEvent }>[]
+}
+
+export interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export type SceneObjectClassProps = {
+  framesSet: [number, number][];
+  img: HTMLImageElement;
+  layer: RenderFn[];
+  name?: string;
+  ts?: number;
+  frameCount?: number;
+  maxFrame?: number;
+  lasts?: number;
+  xi?: number;
+  yi?: number;
+  dx?: number;
+  dy?: number;
+  wi?: number;
+  hi?: number;
+  boxHighlight?: boolean;
+  collidable?: boolean;
+  destroyAtLastFrame?: boolean;
+  destroyOnCollision?: boolean
+}
+export type MovableSceneObjectClassProps = SceneObjectClassProps & {
+  speed?: number;
+  isMoving?: boolean;
+  moveDirection?: MoveDirection;
+  destroyOnCollision?: boolean;
+}
+export type BulletClassProps = {
+  source: TankSceneObjectClass;
+}
+export type TankClassProps = MovableSceneObjectClassProps & {
+  lvl?: LVL;
 }

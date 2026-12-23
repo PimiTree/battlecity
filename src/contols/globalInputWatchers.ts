@@ -1,4 +1,5 @@
 import {ref} from "../lib/reactivity.ts";
+import {debounce} from "../lib/throttle.ts";
 
 
 export class GlobalEvents {
@@ -40,7 +41,7 @@ export class GlobalEvents {
     document.addEventListener('keydown', this.onKeyDown);
     document.addEventListener('keyup', this.onKeyUp);
     document.addEventListener('wheel', this.onWheel);
-    window.addEventListener('resize', this.onResize);
+    window.addEventListener('resize', debounce(this.onResize));
 
     this.#isSet = true;
     return this;

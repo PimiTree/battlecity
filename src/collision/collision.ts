@@ -1,9 +1,5 @@
-interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+import type {Rect} from "../types/types.ts";
+
 
 interface CollisionVector {
   colliding: boolean;
@@ -18,16 +14,16 @@ interface CollisionVector {
 }
 
 export function resolveAABBCollision(a: Rect, b: Rect): CollisionVector {
-  const aCx = a.x + a.width / 2;
-  const aCy = a.y + a.height / 2;
-  const bCx = b.x + b.width / 2;
-  const bCy = b.y + b.height / 2;
+  const aCx = a.x + a.w / 2;
+  const aCy = a.y + a.h / 2;
+  const bCx = b.x + b.w / 2;
+  const bCy = b.y + b.h / 2;
 
   const dx = bCx - aCx;
   const dy = bCy - aCy;
 
-  const overlapX = a.width / 2 + b.width / 2 - Math.abs(dx);
-  const overlapY = a.height / 2 + b.height / 2 - Math.abs(dy);
+  const overlapX = a.w / 2 + b.w / 2 - Math.abs(dx);
+  const overlapY = a.h / 2 + b.h / 2 - Math.abs(dy);
 
   if (overlapX <= 0 || overlapY <= 0) {
     return {

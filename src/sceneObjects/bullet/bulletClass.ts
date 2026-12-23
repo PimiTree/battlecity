@@ -1,0 +1,95 @@
+import {MovableSceneObjectClass} from "../core.ts";
+import type {
+  BulletClassProps,
+  Frames,
+} from "../../types/types.ts";
+import {sprites16} from "../../loader/assetMapping.ts";
+import {sprites} from "../../loader/assets.ts";
+import {boomLayer} from "../../layers/layers.ts";
+import {TankSceneObjectClass} from "../tanks/tankClass.ts";
+import {BoomSceneObjectClass} from "../boom/boomClass.ts";
+
+export class BulletSceneObjectClass extends MovableSceneObjectClass {
+  source: TankSceneObjectClass;
+  framesSets: Frames;
+
+  constructor(props: BulletClassProps) {
+    const framesSets = {
+      top: [sprites16.bullet[0]],
+      right: [sprites16.bullet[1]],
+      down: [sprites16.bullet[2]],
+      left: [sprites16.bullet[3]],
+    }
+    
+    const localProps = {
+      ...props,
+      img: sprites.sprite.img,
+      framesSet: framesSets[props.source.moveDirection],
+      layer: boomLayer,
+      name: `boom-${props.source.name}`,
+      wi: 4,
+      hi: 4,
+      boxHighlight: true,
+      speed: 1,
+      isMoving: true,
+      destroyOnCollision: true,
+      collidable: true
+    }
+    
+    super(localProps);
+
+    this.framesSets = framesSets;
+    this.source = props.source;
+    this.collisionException.add(this.source);
+  }
+  sideCorrectionMap = {
+    top: () => {
+      return [this.source.xi + this.source.dx + this.source.wi/2 - this.wi/2 + 1, this.source.yi + this.source.dy - this.hi];
+    },
+    left: () => {
+      return [this.source.xi + this.source.dx - this.wi, this.source.yi + this.source.dy + this.source.hi/2 - this.hi/2];
+    },
+    right: () => {
+      return [this.source.xi + this.source.dx + this.source.wi, this.source.yi + this.source.dy + this.source.hi/2 - this.hi/2];
+    },
+    down: () => {
+      return [this.source.xi + this.source.dx + this.source.wi/2 - this.wi/2 + 1, this.source.yi + this.source.dy + this.source.hi];
+    }
+  }
+  
+  emit() {
+    this.moveDirection = this.source.moveDirection;
+    this.xi = this.sideCorrectionMap[this.moveDirection]()[0];
+    this.yi = this.sideCorrectionMap[this.moveDirection]()[1];
+    this.framesSet = this.framesSets[this.moveDirection];
+    
+    super.emit();
+    this.source.bulletCount = 1;
+
+    return this;
+  }
+
+  destroy() {
+    super.destroy();
+    this.source.bulletCount = 0;
+
+    new BoomSceneObjectClass({
+      name: this.name,
+      xi: this.xi + this.dx - 8,
+      yi: this.yi + this.dy - 8,
+      type: 'small'
+    }).emit();
+    
+    if (this.lastCollisionObject instanceof TankSceneObjectClass) {
+      this.lastCollisionObject.destroy();
+    }
+    
+    requestAnimationFrame(() => {
+      this.dx = 0;
+      this.dy = 0;
+      this.lastCollisionObject = null;
+    })
+  }
+}
+
+

@@ -21,7 +21,7 @@ export const sceneState = {
     return this.yMin + this.size;
   },
   rescale(value: number) {
-    return value * this.scale;
+    return Math.round(value * this.scale);
   },
   updateScale() {
     const cHeight = this.ctx.canvas.height;
@@ -48,14 +48,14 @@ export const sceneState = {
   sceneIntersection(rect: {
     x: number, 
     y: number, 
-    width: number, 
-    height: number
+    w: number,
+    h: number
   }) {
     return {
       pass: rect.x >= this.xMin
         && rect.y >= this.yMin
-        && rect.x + rect.width <= this.xMax
-        && rect.y + rect.height <= this.yMax,
+        && rect.x + rect.w <= this.xMax
+        && rect.y + rect.h <= this.yMax,
     }
   }
 }

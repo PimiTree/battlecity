@@ -3,7 +3,7 @@ import {sprites} from "../../loader/assets.ts";
 import {sceneState} from "../../scene/sceneState.ts";
 import {bigExplosion} from "../../loader/assetMapping.ts";
 import {filterLayer, frameCounter, setObjectToLayer} from "../core.ts";
-import {boomLayer} from "../../layers/drawLayers.ts";
+import {boomLayer} from "../../layers/layers.ts";
 
 
 
