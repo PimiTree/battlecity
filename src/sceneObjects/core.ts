@@ -199,7 +199,10 @@ export class MovableSceneObjectClass extends SceneObjectClass {
       if (!res.colliding) return;
 
       this.lastCollisionObject = objectState;
-      this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
+
+      if (this.isMoving) {
+        this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
+      }
 
       if (this.destroyOnCollision) {
         this.destroy();

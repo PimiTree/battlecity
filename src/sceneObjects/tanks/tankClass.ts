@@ -35,6 +35,12 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
       type: 'full'
     }).emit();
   }
+
+  collisionFn() {
+    super.collisionFn();
+
+    if (this.lastCollisionObject instanceof BulletSceneObjectClass) this.destroy();
+  }
 }
 
 

@@ -1,5 +1,5 @@
 import {TankSceneObjectClass} from "./tankClass.ts";
-import type {MoveDirection, TankFramesSet, UsersEffects} from "../../types/types.ts";
+import type {LVL, MoveDirection, TankFramesSet, UsersEffects} from "../../types/types.ts";
 
 import {getTank} from "../../loader/assetMapping.ts";
 import {sceneState} from "../../scene/sceneState.ts";
@@ -11,6 +11,7 @@ import {tanksLayer} from "../../layers/layers.ts";
 
 type UserTankClassProps = {
   userIndex: 1 | 2;
+  lvl?: LVL;
   boxHighlight?: boolean;
 }
 
@@ -90,8 +91,7 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       ...props,
       img: sprites.sprite.img,
       layer: tanksLayer,
-      name: 'user',
-      framesSet: userIndexFramesSets[userIndex - 1][1]['top'],
+      framesSet: userIndexFramesSets[userIndex - 1][props.lvl ? props.lvl : 1]['top'],
      // userIndex: props.userIndex ?? 1,
       collidable: true,
       xi: initIndexPosition[props.userIndex - 1][0],
@@ -99,8 +99,10 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       speed: 0.4,
     }
 
+
     super(propsLocal);
-    
+
+    this.name = `user-${props.userIndex}-${this.name}`
     this.userIndex = userIndex;
     this.userIndexFramesSets = userIndexFramesSets[userIndex - 1];
     this.keysIndexSets = keysIndexSets;

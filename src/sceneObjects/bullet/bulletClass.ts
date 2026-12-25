@@ -41,6 +41,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     this.framesSets = framesSets;
     this.source = props.source;
     this.collisionException.add(this.source);
+    this.source.collisionException.add(this);
   }
   sideCorrectionMap = {
     top: () => {
