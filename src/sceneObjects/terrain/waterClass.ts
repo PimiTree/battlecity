@@ -2,6 +2,7 @@ import {SceneObjectClass} from "../core.ts";
 import {sprites} from "../../loader/assets.ts";
 import {lowerTerrain} from "../../layers/layers.ts";
 import {sprites16} from "../../loader/assetMapping.ts";
+import {waterRegistry} from "../objectRegistry.ts";
 
 
 type WaterSceneObjectClassProps = {
@@ -24,6 +25,6 @@ export class WaterSceneObjectClass extends SceneObjectClass {
     super(localProps);
 
     this.lasts = 500;
-    this.collidable = true;
+    this.registry = waterRegistry;
   }
 }

@@ -1,16 +1,15 @@
 import type {RenderFn} from "../engine/types/types.ts";
-import type {MovableSceneObjectClassProps, MoveDirection, SceneObject, SceneObjectClassProps} from "../types/types.ts";
+import type {MovableSceneObjectClassProps, MoveDirection, SceneObjectClassProps} from "../types/types.ts";
 import {sceneState} from "../scene/sceneState.ts";
 import {movingMap, signMap} from "../constants.ts";
-import {objectRegistry} from "./objectRegistry.ts";
+import {bulletRegistry, tankRegistry, waterRegistry} from "./objectRegistry.ts";
 import {resolveAABBCollision} from "../collision/collision.ts";
-import {WaterSceneObjectClass} from "./terrain/waterClass.ts";
+import type {WaterSceneObjectClass} from "./terrain/waterClass.ts";
 
 
 export class SceneObjectClass {
   img: HTMLImageElement;
   framesSet: [number, number][];
-  name: string;
   ts: number;
   frameCount: number;
   maxFrame: number;
@@ -22,18 +21,17 @@ export class SceneObjectClass {
   wi: number;
   hi: number;
   layer: RenderFn[];
-  collidable: boolean;
   boundRenderFn: RenderFn | null = null;
   boxHighlight: boolean = false;
   destroyAtLastFrame: boolean = false;
   destroyOnCollision: boolean = false;
+  registry?: typeof tankRegistry | typeof bulletRegistry | typeof waterRegistry;
   
   constructor(props: SceneObjectClassProps) {
     this.img = props.img;
     this.framesSet = props.framesSet;
     this.layer = props.layer;
-
-    this.name = props.name ?? 'Basic name';
+    
     this.framesSet = props.framesSet;
     this.ts = props.ts ?? performance.now();
     this.maxFrame = props.maxFrame ?? props.framesSet.length - 1;
@@ -45,7 +43,6 @@ export class SceneObjectClass {
     this.wi = props.wi ?? 16;
     this.hi = props.hi ?? 16;
     this.boxHighlight = props.boxHighlight ?? false;
-    this.collidable = props.collidable ?? false;
     this.destroyAtLastFrame = props.destroyAtLastFrame ?? false;
     this.frameCount = 0;
   }
@@ -135,21 +132,21 @@ export class SceneObjectClass {
   }
   emit() {
     this.setLayer();
-    if (this.collidable) this.addToCollidableRegistry();
+    this.addToCollidableRegistries();
     
     return this;
   }
 
   destroy() {
     this.filterLayer();
-    if (this.collidable) this.removeFromCollidableRegistry();
+    this.removeFromCollidableRegistry();
   }
   
-  addToCollidableRegistry() {
-    objectRegistry.add(this);
+  addToCollidableRegistries() {
+    this.registry?.add(this);
   }
   removeFromCollidableRegistry() {
-    objectRegistry.delete(this);
+    this.registry?.delete(this);
   }
 }
 
@@ -161,6 +158,10 @@ export class MovableSceneObjectClass extends SceneObjectClass {
   collisionException:Set<SceneObjectClass> = new Set();
   collisionExceptionClass:Set<typeof SceneObjectClass | typeof WaterSceneObjectClass> = new Set();
   lastCollisionObject?: null | SceneObjectClass;
+  
+  isTankCollidable?: boolean;
+  isBulletCollidable?: boolean;
+  isWatterCollidable?: boolean;
 
   constructor(props: MovableSceneObjectClassProps) {
     super(props);
@@ -187,62 +188,49 @@ export class MovableSceneObjectClass extends SceneObjectClass {
     this.drawFn(ctx);
     if(this.isMoving) this.frameCounter(ts);
   }
-  collisionFn() {
+  
+  sceneCollision() {
     const intersectionResult = sceneState.sceneIntersection(this.rect);
     if (!intersectionResult.pass) {
       this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
       if (this.destroyOnCollision) this.destroy();
     }
+  }
+  
+  objectCollision(objectState: SceneObjectClass) {
+    if (
+      this === objectState
+      || this.collisionException.has(objectState)
+    ) return;
 
-    if (!this.collidable) return;
-    objectRegistry.forEach((objectState) => {
-      if (this === objectState || this.collisionException.has(objectState) || this.collisionExceptionClass.has(this.constructor)) return;
-      
-      const res = resolveAABBCollision(this.rect, objectState.rect);
-      if (!res.colliding) return;
+    const res = resolveAABBCollision(this.rect, objectState.rect);
+    if (!res.colliding) return;
 
-      this.lastCollisionObject = objectState;
+    this.lastCollisionObject = objectState;
 
-      if (this.isMoving) {
-        this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
-      }
+    if (this.isMoving) {
+      this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
+    }
 
-      if (this.destroyOnCollision) {
-        this.destroy();
-      }
-      if (objectState.destroyOnCollision) {
-        objectState.destroy();
-      }
+    if (this.destroyOnCollision) {
+      this.destroy();
+    }
+    if (objectState.destroyOnCollision) {
+      objectState.destroy();
+    }
+  }
+  
+  collisionFn() {
+    this.sceneCollision();
+   
+    this.isTankCollidable && tankRegistry.forEach((objectState) => {
+      this.objectCollision(objectState);
+    })
+    this.isBulletCollidable && bulletRegistry.forEach((objectState) => {
+      this.objectCollision(objectState);
+    })
+    this.isWatterCollidable && waterRegistry.forEach((objectState) => {
+      this.objectCollision(objectState);
     })
   }
- }
-
-export const frameCounter = (
-  obj: SceneObject<any>,
-  ts: number,
-  countIf: boolean = true
-) => {
-  if (!countIf || (ts - obj.ts) < obj.lasts) return;
-
-  obj.frame = obj.frame + 1 > obj.maxFrame
-    ? 0
-    : obj.frame + 1
-  obj.ts = ts;
-}
-
-export const filterLayer = (
-  layer: RenderFn[],
-  renderFn: RenderFn
-) => {
-  const bulletsLocal = layer.filter((fn) => fn !== renderFn);
-  layer.length = 0;
-  layer.push(...bulletsLocal);
-}
-
-export const setObjectToLayer = (
-  sceneObject: SceneObject<any>,
-  layer: RenderFn[]
-) => {
-  if (sceneObject.boundRenderFn === null) sceneObject.boundRenderFn = sceneObject.renderFn.bind(sceneObject);
-  layer.push(sceneObject.boundRenderFn);
 }

@@ -116,7 +116,6 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       layer: tanksLayer,
       framesSet: userIndexFramesSets[userIndex - 1][props.lvl ? props.lvl : 1]['top'],
      // userIndex: props.userIndex ?? 1,
-      collidable: true,
       xi: initIndexPosition[props.userIndex - 1][0],
       yi: initIndexPosition[props.userIndex - 1][1],
       speed: 0.4,
@@ -124,8 +123,7 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
 
 
     super(propsLocal);
-
-    this.name = `user-${props.userIndex}-${this.name}`
+    
     this.userIndex = userIndex;
     this.userIndexFramesSets = userIndexFramesSets[userIndex - 1];
     this.keysIndexSets = keysIndexSets;

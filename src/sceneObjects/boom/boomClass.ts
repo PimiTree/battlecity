@@ -6,7 +6,6 @@ import {boomLayer} from "../../layers/layers.ts";
 
 
 type BoomSceneObjectClassProps = {
-  name: string;
   xi: number,
   yi: number,
   type?: 'small' | 'big' | 'full'
@@ -20,7 +19,6 @@ export class BoomSceneObjectClass extends SceneObjectClass {
   constructor(props: BoomSceneObjectClassProps) {
     const localProps = {
       ...props,
-      name: `destroy-common-${props.name}`,
       ts:performance.now(),
       frame: 0,
       img: sprites.sprite.img,
@@ -52,7 +50,6 @@ export class BoomSceneObjectClass extends SceneObjectClass {
     
     if (this.type === 'full') {
       new BoomSceneObjectClass({
-        name: this.name,
         xi: this.xi + this.dx,
         yi: this.yi + this.dy,
         type: 'big'

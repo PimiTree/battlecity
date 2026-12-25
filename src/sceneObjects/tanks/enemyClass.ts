@@ -107,10 +107,8 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       ...props,
       img: sprites.sprite.img,
       layer: tanksLayer,
-      name: 'enemy',
       framesSet: localFramesSet[enemyIndex - 1][props.lvl]['down'],
      // userIndex: props.userIndex ?? 1,
-      collidable: true,
       xi: initIndexPosition[props.spawnPosition - 1][0],
       yi: initIndexPosition[props.spawnPosition - 1][1],
       speed: speedMap[enemyIndex - 1],
@@ -156,14 +154,5 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
     }
 
     super.renderFn(ctx, ts);
-  }
-
-  emit() {
-    if (this.index === 4) this.name = 'special-enemy';
-
-    super.emit();
-
-
-    return this;
   }
 }

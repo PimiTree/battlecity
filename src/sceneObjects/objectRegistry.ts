@@ -1,3 +1,8 @@
-import {MovableSceneObjectClass, SceneObjectClass} from "./core.ts";
+import type {SceneObjectClass} from "./core.ts";
 
-export const objectRegistry = new Set<SceneObjectClass | MovableSceneObjectClass>();
+
+
+
+export const tankRegistry = new Set<SceneObjectClass>();
+export const bulletRegistry = new Set<SceneObjectClass>();
+export const waterRegistry = new Set<SceneObjectClass>(); 
