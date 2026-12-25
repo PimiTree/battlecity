@@ -114,7 +114,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       xi: initIndexPosition[props.spawnPosition - 1][0],
       yi: initIndexPosition[props.spawnPosition - 1][1],
       speed: speedMap[enemyIndex - 1],
-      lvl: props.lvl
+      lvl: props.lvl,
     }
 
     super(propsLocal);
@@ -146,7 +146,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   }
 
   renderFn(ctx: CanvasRenderingContext2D, ts: number) {
-    if (this.bonusTank && ts - this.lastBonusSkinUpdate > this.lasts + 400) {
+    if (this.bonusTank && ts - this.lastBonusSkinUpdate > this.lasts + 100) {
       const silver = this.enemyIndexFramesSets[this.index - 1][1][this.moveDirection];
       const bonus = this.bonusTankFramesSet[this.index - 1][1][this.moveDirection];
 

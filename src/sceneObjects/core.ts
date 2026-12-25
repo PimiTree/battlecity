@@ -4,6 +4,7 @@ import {sceneState} from "../scene/sceneState.ts";
 import {movingMap, signMap} from "../constants.ts";
 import {objectRegistry} from "./objectRegistry.ts";
 import {resolveAABBCollision} from "../collision/collision.ts";
+import {WaterSceneObjectClass} from "./terrain/waterClass.ts";
 
 
 export class SceneObjectClass {
@@ -158,6 +159,7 @@ export class MovableSceneObjectClass extends SceneObjectClass {
   moveDirection: MoveDirection;
   movingInputSequence: MoveDirection[] = [];
   collisionException:Set<SceneObjectClass> = new Set();
+  collisionExceptionClass:Set<typeof SceneObjectClass | typeof WaterSceneObjectClass> = new Set();
   lastCollisionObject?: null | SceneObjectClass;
 
   constructor(props: MovableSceneObjectClassProps) {
@@ -192,8 +194,9 @@ export class MovableSceneObjectClass extends SceneObjectClass {
       if (this.destroyOnCollision) this.destroy();
     }
 
+    if (!this.collidable) return;
     objectRegistry.forEach((objectState) => {
-      if (this === objectState || this.collisionException.has(objectState)) return;
+      if (this === objectState || this.collisionException.has(objectState) || this.collisionExceptionClass.has(this.constructor)) return;
       
       const res = resolveAABBCollision(this.rect, objectState.rect);
       if (!res.colliding) return;

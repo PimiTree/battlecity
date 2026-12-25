@@ -8,6 +8,8 @@ import type {RenderFn} from "../engine/types/types.ts";
 
 import {UserTankSceneObjectClass} from "../sceneObjects/tanks/userClass.ts";
 import {EnemyTankSceneObjectClass} from "../sceneObjects/tanks/enemyClass.ts";
+import {WaterSceneObjectClass} from "../sceneObjects/terrain/waterClass.ts";
+import {sceneState} from "../scene/sceneState.ts";
 
 
 export const outCanvasLayer: RenderFn[] = [
@@ -16,9 +18,7 @@ export const outCanvasLayer: RenderFn[] = [
 export const bgLayer: RenderFn[] = [
   bgRender,
 ];
-export const tanksLayer: RenderFn[] = [
-
-];
+export const tanksLayer: RenderFn[] = [];
 
 export const bulletsLayer: RenderFn[] = [];
 export const boomLayer: RenderFn[] = [];
@@ -27,12 +27,17 @@ export const serviceLayer: RenderFn[] = [
   grid
 ]
 
+export const lowerTerrain: RenderFn[] = [];
+export const highTerrain: RenderFn[] = [];
+
 export const layers: RenderFn[][] = [
   outCanvasLayer,
   bgLayer,
+  lowerTerrain,
   tanksLayer,
   bulletsLayer,
   boomLayer,
+  highTerrain,
   serviceLayer
 ]
 
@@ -104,3 +109,9 @@ new EnemyTankSceneObjectClass({
   boxHighlight: true,
   bonusTank: true
 }).emit()
+
+
+new WaterSceneObjectClass({
+  xi: sceneState.tPixelSize * 3,
+  yi: sceneState.tPixelSize * 3,
+}).emit();

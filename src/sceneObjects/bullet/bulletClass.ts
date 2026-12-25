@@ -8,6 +8,7 @@ import {sprites} from "../../loader/assets.ts";
 import {boomLayer} from "../../layers/layers.ts";
 import {TankSceneObjectClass} from "../tanks/tankClass.ts";
 import {BoomSceneObjectClass} from "../boom/boomClass.ts";
+import {WaterSceneObjectClass} from "../terrain/waterClass.ts";
 
 export class BulletSceneObjectClass extends MovableSceneObjectClass {
   source: TankSceneObjectClass;
@@ -41,6 +42,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     this.framesSets = framesSets;
     this.source = props.source;
     this.collisionException.add(this.source);
+    this.collisionExceptionClass.add(WaterSceneObjectClass);
     this.source.collisionException.add(this);
   }
   sideCorrectionMap = {
@@ -57,7 +59,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
       return [this.source.xi + this.source.dx + this.source.wi/2 - this.wi/2 + 1, this.source.yi + this.source.dy + this.source.hi];
     }
   }
-  
+
   emit(xi?: number, yi?: number) {
     this.moveDirection = this.source.moveDirection;
     this.xi = xi ?? this.sideCorrectionMap[this.moveDirection]()[0];
