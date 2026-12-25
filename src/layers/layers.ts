@@ -82,22 +82,25 @@ new UserTankSceneObjectClass({
 }).emit();
 
 new EnemyTankSceneObjectClass({
-  index: 1,
+  index: 2,
   spawnPosition: 1,
-  lvl: 1,
-  boxHighlight: true
+  lvl: 4,
+  boxHighlight: true,
+  bonusTank: true
 }).emit()
 
 new EnemyTankSceneObjectClass({
-  index: 1,
+  index: 3,
   spawnPosition: 2,
-  lvl: 2,
-  boxHighlight: true
+  lvl: 4,
+  boxHighlight: true,
+  bonusTank: true
 }).emit()
 
 new EnemyTankSceneObjectClass({
-  index: 1,
+  index: 4,
   spawnPosition: 3,
   lvl: 4,
-  boxHighlight: true
+  boxHighlight: true,
+  bonusTank: true
 }).emit()
