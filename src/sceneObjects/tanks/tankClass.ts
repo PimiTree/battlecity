@@ -4,7 +4,8 @@ import type {LVL, TankClassProps} from "../../types/types.ts";
 import {BulletSceneObjectClass} from "../bullet/bulletClass.ts";
 import {BoomSceneObjectClass} from "../boom/boomClass.ts";
 import {sceneState} from "../../scene/sceneState.ts";
-import {tankRegistry} from "../objectRegistry.ts";
+import {iceRegistry, tankRegistry} from "../objectRegistry.ts";
+import {resolveAABBCollision} from "../../collision/collision.ts";
 
 
 
@@ -14,6 +15,7 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   lastBulletEmitTs = 0;
   lvl: LVL;
   bulletsSpeed: number;
+  prevSpeed: null | number = null;
 
 
   constructor(props: TankClassProps) {
@@ -30,6 +32,7 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   renderFn(ctx: CanvasRenderingContext2D, ts: number) {
     super.renderFn(ctx, ts);
   }
+  
   fire() {
     if (this.bulletCount > 0) return;
     if (sceneState.ts - this.lastBulletEmitTs <= 200) return;
@@ -59,7 +62,21 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   collisionFn() {
     super.collisionFn();
 
-    if (this.lastCollisionObject instanceof BulletSceneObjectClass) this.destroy();
+    if (this.lastCollisionObject?.constructor.name === 'BulletSceneObjectClass') this.destroy();
+    
+    iceRegistry.forEach((objectState) => {
+      const res = resolveAABBCollision(this.rect, objectState.rect);
+      if (!res.colliding) return; 
+      
+      if (this.speed === 0.8) return;
+
+      this.prevSpeed = this.speed;
+      this.speed = 0.8;
+      setTimeout(() => {
+        if (this.prevSpeed === null) return;
+        this.speed = this.prevSpeed;
+      }, 50)
+    })
   }
 }
 
