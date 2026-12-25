@@ -3,9 +3,6 @@ import type {Effect} from "../lib/reactivity.ts";
 import {TankSceneObjectClass} from "../sceneObjects/tanks/tankClass.ts";
 
 
-
-
-
 export type Frames = Record<MoveDirection, [number, number][]>;
 
 export type TankFramesSet =  Record<LVL, Frames>;
@@ -13,40 +10,6 @@ export type TankFramesSet =  Record<LVL, Frames>;
 export type MoveDirection = 'top' | 'down' | 'left' | 'right';
 
 export type LVL = 1 | 2 | 3 | 4;
-
-export interface SceneObject<T> {
-  ts: number;
-  frame: number;
-  img: HTMLImageElement;
-  maxFrame: number;
-  lasts: number;
-  xi: number;
-  yi: number;
-  wi: number;
-  hi: number;
-  framesSet: T;
-  destroy(): void;
-  emit(): void;
-  renderFn: RenderFn;
-  boundRenderFn: null | RenderFn;
-  get rect(): {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-  };
-  get getDrawParams(): readonly [
-    HTMLImageElement,
-    ...Frames[MoveDirection][number],
-    number,
-    number,
-    number,
-    number,
-    number,
-    number,
-  ];
-  calcFn: (ts: number) => void;
-}
 
 export type UsersEffects = {
   keydownRef: Effect<{ value: KeyboardEvent }>[],
@@ -95,3 +58,4 @@ export type TankClassProps = MovableSceneObjectClassProps & {
   lvl?: LVL;
   bulletSpeed?: number;
 }
+export type Point = [x: number, y: number];

@@ -10,6 +10,8 @@ import {UserTankSceneObjectClass} from "../sceneObjects/tanks/userClass.ts";
 import {EnemyTankSceneObjectClass} from "../sceneObjects/tanks/enemyClass.ts";
 import {WaterSceneObjectClass} from "../sceneObjects/terrain/waterClass.ts";
 import {sceneState} from "../scene/sceneState.ts";
+import {BrickSceneObjectClass} from "../sceneObjects/terrain/brickClass.ts";
+import {SteelSceneObjectClass} from "../sceneObjects/terrain/steelClass.ts";
 
 
 export const outCanvasLayer: RenderFn[] = [
@@ -80,7 +82,7 @@ new UserTankSceneObjectClass({
 
 new UserTankSceneObjectClass({
   userIndex: 2,
-  lvl: 3,
+  lvl: 4,
   boxHighlight: true,
 }).emit();
 
@@ -113,3 +115,33 @@ new WaterSceneObjectClass({
   xi: sceneState.tPixelSize * 3,
   yi: sceneState.tPixelSize * 3,
 }).emit();
+
+
+new BrickSceneObjectClass({
+  xi: sceneState.tPixelSize * 4,
+  yi: sceneState.tPixelSize * 4,
+  type: "full"
+}).emit()
+
+new BrickSceneObjectClass({
+  xi: sceneState.tPixelSize * 5,
+  yi: sceneState.tPixelSize * 5,
+  type: 'left'
+}).emit()
+
+new SteelSceneObjectClass({
+  xi: sceneState.tPixelSize * 6,
+  yi: sceneState.tPixelSize * 6,
+  type: "full"
+}).emit()
+
+new SteelSceneObjectClass({
+  xi: sceneState.tPixelSize * 7,
+  yi: sceneState.tPixelSize * 7,
+  type: 'left'
+}).emit()
+
+
+
+
+

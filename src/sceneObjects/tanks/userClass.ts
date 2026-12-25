@@ -6,6 +6,7 @@ import {sceneState} from "../../scene/sceneState.ts";
 import {globalEvents} from "../../contols/globalInputWatchers.ts";
 import {sprites} from "../../loader/assets.ts";
 import {tanksLayer} from "../../layers/layers.ts";
+import {SceneObjectClass} from "../core.ts";
 
 
 
@@ -100,8 +101,10 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     ] as const;
 
     const initIndexPosition = [
-      [sceneState.tPixelSize * 3,
-        sceneState.tPixelSize * 12],
+      // [sceneState.tPixelSize * 3,
+      //   sceneState.tPixelSize * 12],
+      [sceneState.tPixelSize * 2,
+        sceneState.tPixelSize * 4],
       [sceneState.tPixelSize * 9,
         sceneState.tPixelSize * 12]
     ] as const;
@@ -196,8 +199,8 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     this.bulletsSpeed = props.bulletSpeed;
   }
 
-  destroy() {
-    super.destroy();
+  destroy(sceneObject?: SceneObjectClass) {
+    super.destroy(sceneObject);
 
     globalEvents.keydownRef.effects.delete(this.userEffects.keydownRef[0]);
     globalEvents.keydownRef.effects.delete(this.userEffects.keydownRef[1]);

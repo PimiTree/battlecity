@@ -5,6 +5,7 @@ import {getTank} from "../../loader/assetMapping.ts";
 import {sceneState} from "../../scene/sceneState.ts";
 import {sprites} from "../../loader/assets.ts";
 import {tanksLayer} from "../../layers/layers.ts";
+import {SceneObjectClass} from "../core.ts";
 
 
 
@@ -127,12 +128,12 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
     this.moveDirection = 'down';
   }
 
-  destroy() {
+  destroy(sceneObject?: SceneObjectClass) {
 
     this.lvl -= 1;
 
     if (this.lvl < 1) {
-      super.destroy();
+      super.destroy(sceneObject);
       return;
     }
 

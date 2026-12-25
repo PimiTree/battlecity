@@ -19,7 +19,7 @@ export class WaterSceneObjectClass extends SceneObjectClass {
       layer: lowerTerrain,
       xi: props.xi,
       yi: props.yi,
-      framesSet: sprites16.water
+      framesSet: sprites16.water()
     }
 
     super(localProps);

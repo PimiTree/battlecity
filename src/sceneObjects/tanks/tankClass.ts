@@ -1,4 +1,4 @@
-import {MovableSceneObjectClass} from "../core.ts";
+import {MovableSceneObjectClass, SceneObjectClass} from "../core.ts";
 
 import type {LVL, TankClassProps} from "../../types/types.ts";
 import {BulletSceneObjectClass} from "../bullet/bulletClass.ts";
@@ -24,6 +24,7 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
     this.registry = tankRegistry;
     this.isTankCollidable = true;
     this.isWatterCollidable = true;
+    this.isBrickCollidable = true;
   }
 
   renderFn(ctx: CanvasRenderingContext2D, ts: number) {
@@ -41,12 +42,12 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
     if (this.bulletMaxCount === 2) {
       setTimeout(() => {
         new BulletSceneObjectClass({source: this, speed: this.bulletsSpeed}).emit()
-      }, 130)
+      }, 200)
     }
   }
   
-  destroy() {
-    super.destroy();
+  destroy(sceneObject?: SceneObjectClass) {
+    super.destroy(sceneObject);
 
     new BoomSceneObjectClass({
       xi: this.xi + this.dx,

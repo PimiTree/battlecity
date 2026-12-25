@@ -1,10 +1,12 @@
 import type {RenderFn} from "../engine/types/types.ts";
 import type {MovableSceneObjectClassProps, MoveDirection, SceneObjectClassProps} from "../types/types.ts";
+
 import {sceneState} from "../scene/sceneState.ts";
 import {movingMap, signMap} from "../constants.ts";
-import {bulletRegistry, tankRegistry, waterRegistry} from "./objectRegistry.ts";
+import {brickSteelRegistry, bulletRegistry, tankRegistry, waterRegistry} from "./objectRegistry.ts";
+
 import {resolveAABBCollision} from "../collision/collision.ts";
-import type {WaterSceneObjectClass} from "./terrain/waterClass.ts";
+
 
 
 export class SceneObjectClass {
@@ -137,7 +139,8 @@ export class SceneObjectClass {
     return this;
   }
 
-  destroy() {
+  //@ts-ignore  ignore that sceneObject not used
+  destroy(sceneObject?: SceneObjectClass) {
     this.filterLayer();
     this.removeFromCollidableRegistry();
   }
@@ -156,12 +159,12 @@ export class MovableSceneObjectClass extends SceneObjectClass {
   moveDirection: MoveDirection;
   movingInputSequence: MoveDirection[] = [];
   collisionException:Set<SceneObjectClass> = new Set();
-  collisionExceptionClass:Set<typeof SceneObjectClass | typeof WaterSceneObjectClass> = new Set();
   lastCollisionObject?: null | SceneObjectClass;
   
   isTankCollidable?: boolean;
   isBulletCollidable?: boolean;
   isWatterCollidable?: boolean;
+  isBrickCollidable?: boolean;
 
   constructor(props: MovableSceneObjectClassProps) {
     super(props);
@@ -230,6 +233,10 @@ export class MovableSceneObjectClass extends SceneObjectClass {
       this.objectCollision(objectState);
     })
     this.isWatterCollidable && waterRegistry.forEach((objectState) => {
+      this.objectCollision(objectState);
+    })
+    
+    this.isBrickCollidable && brickSteelRegistry.forEach((objectState) => {
       this.objectCollision(objectState);
     })
   }

@@ -1,26 +1,30 @@
-import {MovableSceneObjectClass} from "../core.ts";
+import type {TankSceneObjectClass} from "../tanks/tankClass.ts";
 import type {
   BulletClassProps,
   Frames,
 } from "../../types/types.ts";
+
 import {sprites16} from "../../loader/assetMapping.ts";
 import {sprites} from "../../loader/assets.ts";
 import {boomLayer} from "../../layers/layers.ts";
-import {TankSceneObjectClass} from "../tanks/tankClass.ts";
-import {BoomSceneObjectClass} from "../boom/boomClass.ts";
-import {WaterSceneObjectClass} from "../terrain/waterClass.ts";
 import {bulletRegistry} from "../objectRegistry.ts";
+
+import {BoomSceneObjectClass} from "../boom/boomClass.ts";
+import {MovableSceneObjectClass, SceneObjectClass} from "../core.ts";
+
 
 export class BulletSceneObjectClass extends MovableSceneObjectClass {
   source: TankSceneObjectClass;
   framesSets: Frames;
 
   constructor(props: BulletClassProps) {
+    
+    const bullet = sprites16.bullet();
     const framesSets = {
-      top: [sprites16.bullet[0]],
-      right: [sprites16.bullet[1]],
-      down: [sprites16.bullet[2]],
-      left: [sprites16.bullet[3]],
+      top: [bullet[0]],
+      right: [bullet[1]],
+      down: [bullet[2]],
+      left: [bullet[3]],
     }
     
     const localProps = {
@@ -41,13 +45,13 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     this.framesSets = framesSets;
     this.source = props.source;
     this.collisionException.add(this.source);
-    this.collisionExceptionClass.add(WaterSceneObjectClass);
     this.source.collisionException.add(this);
     
     this.registry = bulletRegistry;
 
     this.isBulletCollidable = true;
     this.isTankCollidable = true;
+    this.isBrickCollidable = true;
   }
   sideCorrectionMap = {
     top: () => {
@@ -75,9 +79,27 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
 
     return this;
   }
+  
+  collisionFn() {
+    super.collisionFn();
 
-  destroy() {
-    super.destroy();
+    if (
+      this.lastCollisionObject?.constructor.name === 'UserTankSceneObjectClass'
+      || this.lastCollisionObject?.constructor.name === 'EnemyTankSceneObjectClass'
+    ) {
+      this.lastCollisionObject.destroy();
+    }
+    
+    if (
+      this.lastCollisionObject?.constructor.name === 'BrickSceneObjectClass'
+      || this.lastCollisionObject?.constructor.name === 'SteelSceneObjectClass'
+    ) {
+      this.lastCollisionObject.destroy(this);
+    }
+  }
+
+  destroy(sceneObject?: SceneObjectClass) {
+    super.destroy(sceneObject);
     this.source.bulletCount = 0;
 
     new BoomSceneObjectClass({
@@ -85,10 +107,6 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
       yi: this.yi + this.dy - 8,
       type: 'small'
     }).emit();
-    
-    if (this.lastCollisionObject instanceof TankSceneObjectClass) {
-      this.lastCollisionObject.destroy();
-    }
     
     requestAnimationFrame(() => {
       this.dx = 0;
