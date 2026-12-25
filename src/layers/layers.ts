@@ -71,13 +71,13 @@ export const layers: RenderFn[][] = [
 
 new UserTankSceneObjectClass({
   userIndex: 1,
-  lvl: 4,
+  lvl: 1,
   boxHighlight: true,
 }).emit();
 
 new UserTankSceneObjectClass({
   userIndex: 2,
-  lvl: 4,
+  lvl: 3,
   boxHighlight: true,
 }).emit();
 

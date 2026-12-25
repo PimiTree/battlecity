@@ -4,6 +4,7 @@ export const sceneState = {
   tCount: 13,
   tPixelSize: 16,
   scale: 1,
+  ts: 0,
   ctx: document.createElement('canvas').getContext('2d')!,
   get size() {
     return this.rescale(this.tCount * this.tPixelSize)

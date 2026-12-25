@@ -31,6 +31,29 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
 
   userEffects: UsersEffects;
 
+  lvlMap = {
+    1: {
+      speed: 0.35,
+      bulletCount: 1,
+      bulletSpeed: 1
+    },
+    2: {
+      speed: 0.45,
+      bulletCount: 1,
+      bulletSpeed: 1.5
+    },
+    3: {
+      speed: 0.45,
+      bulletCount: 2,
+      bulletSpeed: 1.5
+    },
+    4: {
+      speed: 0.45,
+      bulletCount: 2,
+      bulletSpeed: 1.5
+    }
+  }
+
   constructor(props: UserTankClassProps) {
     const userIndex: 1 | 2 = props.userIndex ?? 1;
     const userIndexFramesSets = [
@@ -110,6 +133,8 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     this.initIndexPosition = initIndexPosition;
     this.fireButtonIndexMap = fireButtonIndexMap;
     this.userEffects = userEffects;
+
+    this.applyLVL();
   }
 
   setEvents() {
@@ -163,6 +188,14 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       }
     )
     globalEvents.keyupRef.effect(this.userEffects.keyupRef[0])
+  }
+
+  applyLVL() {
+    const props = this.lvlMap[this.lvl];
+
+    this.speed = props.speed;
+    this.bulletMaxCount = props.bulletCount;
+    this.bulletsSpeed = props.bulletSpeed;
   }
 
   destroy() {

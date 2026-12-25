@@ -96,7 +96,9 @@ export type MovableSceneObjectClassProps = SceneObjectClassProps & {
 }
 export type BulletClassProps = {
   source: TankSceneObjectClass;
+  speed: number;
 }
 export type TankClassProps = MovableSceneObjectClassProps & {
   lvl?: LVL;
+  bulletSpeed?: number;
 }

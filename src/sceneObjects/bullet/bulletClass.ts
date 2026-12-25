@@ -30,7 +30,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
       wi: 4,
       hi: 4,
       boxHighlight: true,
-      speed: 1,
+      speed: props.speed  ,
       isMoving: true,
       destroyOnCollision: true,
       collidable: true
@@ -58,14 +58,14 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     }
   }
   
-  emit() {
+  emit(xi?: number, yi?: number) {
     this.moveDirection = this.source.moveDirection;
-    this.xi = this.sideCorrectionMap[this.moveDirection]()[0];
-    this.yi = this.sideCorrectionMap[this.moveDirection]()[1];
+    this.xi = xi ?? this.sideCorrectionMap[this.moveDirection]()[0];
+    this.yi = yi ?? this.sideCorrectionMap[this.moveDirection]()[1];
     this.framesSet = this.framesSets[this.moveDirection];
-    
-    super.emit();
     this.source.bulletCount = 1;
+
+    super.emit();
 
     return this;
   }
