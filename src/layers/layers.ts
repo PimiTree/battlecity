@@ -12,6 +12,7 @@ import {WaterSceneObjectClass} from "../sceneObjects/terrain/waterClass.ts";
 import {sceneState} from "../scene/sceneState.ts";
 import {BrickSceneObjectClass} from "../sceneObjects/terrain/brickClass.ts";
 import {SteelSceneObjectClass} from "../sceneObjects/terrain/steelClass.ts";
+import {GrassSceneObjectClass} from "../sceneObjects/terrain/grassClass.ts";
 
 
 export const outCanvasLayer: RenderFn[] = [
@@ -140,6 +141,14 @@ new SteelSceneObjectClass({
   yi: sceneState.tPixelSize * 7,
   type: 'left'
 }).emit()
+
+
+new GrassSceneObjectClass({
+  xi: sceneState.tPixelSize * 8,
+  yi: sceneState.tPixelSize * 8,
+}).emit()
+
+
 
 
 
