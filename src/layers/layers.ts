@@ -14,6 +14,8 @@ import {BrickSceneObjectClass} from "../sceneObjects/terrain/brickClass.ts";
 import {SteelSceneObjectClass} from "../sceneObjects/terrain/steelClass.ts";
 import {GrassSceneObjectClass} from "../sceneObjects/terrain/grassClass.ts";
 import {IceSceneObjectClass} from "../sceneObjects/terrain/iceClass.ts";
+import {BseSceneObjectClass} from "../sceneObjects/base/baseClass.ts";
+import {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
 
 
 export const outCanvasLayer: RenderFn[] = [
@@ -155,8 +157,13 @@ new IceSceneObjectClass({
 }).emit()
 
 
+new BseSceneObjectClass({
+  xi: sceneState.tPixelSize * 6,
+  yi: sceneState.tPixelSize * 12,
+}).emit();
 
 
-
+const base = new BaseRigSceneObjectClass({material: 'steel'}).emit();
+base.flickering('brick');
 
 

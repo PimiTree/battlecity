@@ -3,7 +3,7 @@ import type {MovableSceneObjectClassProps, MoveDirection, Point, SceneObjectClas
 
 import {sceneState} from "../scene/sceneState.ts";
 import {movingMap, signMap} from "../constants.ts";
-import {brickSteelRegistry, bulletRegistry, tankRegistry, waterRegistry} from "./objectRegistry.ts";
+import {baseRegistry, brickSteelRegistry, bulletRegistry, tankRegistry, waterRegistry} from "./objectRegistry.ts";
 
 import {resolveAABBCollision} from "../collision/collision.ts";
 
@@ -165,6 +165,7 @@ export class MovableSceneObjectClass extends SceneObjectClass {
   isBulletCollidable?: boolean;
   isWatterCollidable?: boolean;
   isBrickCollidable?: boolean;
+  isBaseCollidable?: boolean;
 
   constructor(props: MovableSceneObjectClassProps) {
     super(props);
@@ -237,6 +238,10 @@ export class MovableSceneObjectClass extends SceneObjectClass {
     })
     
     this.isBrickCollidable && brickSteelRegistry.forEach((objectState) => {
+      this.objectCollision(objectState);
+    })
+
+    this.isBaseCollidable && baseRegistry.forEach((objectState) => {
       this.objectCollision(objectState);
     })
   }

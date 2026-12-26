@@ -52,6 +52,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     this.isBulletCollidable = true;
     this.isTankCollidable = true;
     this.isBrickCollidable = true;
+    this.isBaseCollidable = true;
   }
   sideCorrectionMap = {
     top: () => {
@@ -86,6 +87,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     if (
       this.lastCollisionObject?.constructor.name === 'UserTankSceneObjectClass'
       || this.lastCollisionObject?.constructor.name === 'EnemyTankSceneObjectClass'
+      || this.lastCollisionObject?.constructor.name === 'BseSceneObjectClass'
     ) {
       this.lastCollisionObject.destroy();
     }

@@ -27,6 +27,7 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
     this.isTankCollidable = true;
     this.isWatterCollidable = true;
     this.isBrickCollidable = true;
+    this.isBaseCollidable = true;
   }
 
   renderFn(ctx: CanvasRenderingContext2D, ts: number) {

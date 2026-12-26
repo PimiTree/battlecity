@@ -10,7 +10,7 @@ import type {MoveDirection} from "../../types/types.ts";
 type BrickSceneObjectClassProps = {
   xi: number;
   yi: number;
-  type: MoveDirection | 'full';
+  type: MoveDirection | 'full' | 'bottomRight' | 'bottomLeft';
 }
 
 export class BrickSceneObjectClass extends SceneObjectClass {
@@ -34,8 +34,16 @@ export class BrickSceneObjectClass extends SceneObjectClass {
     left: () => {
       this.wi -= this.cutShift;
     },
+    bottomRight: () => {
+      this.partsMap.down();
+      this.partsMap.right();
+    },
+    bottomLeft: () => {
+      this.partsMap.down();
+      this.partsMap.left();
+    }
   };
-  type: MoveDirection | 'full';
+  type: BrickSceneObjectClassProps['type'];
   
   constructor(props: BrickSceneObjectClassProps) {
     const localProps = {
@@ -64,7 +72,11 @@ export class BrickSceneObjectClass extends SceneObjectClass {
     if (
       caller === undefined
       || caller?.constructor.name !== 'BulletSceneObjectClass'
-    ) return
+    ) {
+
+      super.destroy();
+      return;
+    }
     
     const direction = caller.moveDirection;
     

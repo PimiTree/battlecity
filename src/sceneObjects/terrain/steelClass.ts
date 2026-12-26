@@ -37,7 +37,6 @@ export class SteelSceneObjectClass extends SceneObjectClass {
     },
   };
   type: MoveDirection | 'full';
-  
   constructor(props: SteelSceneObjectClassProps) {
     const localProps = {
       ...props,
@@ -58,7 +57,8 @@ export class SteelSceneObjectClass extends SceneObjectClass {
     this.type = props.type;
     this.partsMap[this.type]();
   }
-  
+
+
   
   
   destroy(caller?: BulletSceneObjectClass) {
@@ -66,7 +66,10 @@ export class SteelSceneObjectClass extends SceneObjectClass {
       caller === undefined
       || caller.constructor.name !== 'BulletSceneObjectClass'
       || caller.source.lvl !== 4
-    ) return
+    ) {
+      super.destroy();
+      return;
+    }
     
     const direction = caller.moveDirection;
     
