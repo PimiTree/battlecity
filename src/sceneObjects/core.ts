@@ -1,5 +1,5 @@
 import type {RenderFn} from "../engine/types/types.ts";
-import type {MovableSceneObjectClassProps, MoveDirection, SceneObjectClassProps} from "../types/types.ts";
+import type {MovableSceneObjectClassProps, MoveDirection, Point, SceneObjectClassProps} from "../types/types.ts";
 
 import {sceneState} from "../scene/sceneState.ts";
 import {movingMap, signMap} from "../constants.ts";
@@ -11,7 +11,7 @@ import {resolveAABBCollision} from "../collision/collision.ts";
 
 export class SceneObjectClass {
   img: HTMLImageElement;
-  framesSet: [number, number][];
+  framesSet: Point[];
   ts: number;
   frameCount: number;
   maxFrame: number;

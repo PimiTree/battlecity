@@ -1,5 +1,5 @@
 import {TankSceneObjectClass} from "./tankClass.ts";
-import type {TankFramesSet} from "../../types/types.ts";
+import type {LVL, TankFramesSet} from "../../types/types.ts";
 
 import {getTank} from "../../loader/assetMapping.ts";
 import {sceneState} from "../../scene/sceneState.ts";
@@ -12,7 +12,7 @@ import {SceneObjectClass} from "../core.ts";
 type UserTankClassProps = {
   index: 1 | 2 | 3 | 4;
   spawnPosition: 1 | 2 | 3;
-  lvl: 1 | 2 | 3 | 4;
+  lvl: LVL;
   bonusTank?: boolean;
   boxHighlight?: boolean;
 }
@@ -28,6 +28,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   bonusTank: boolean;
   enemyIndexFramesSets;
   bonusTankFramesSet;
+  interval?: number;
   lastBonusSkinUpdate = 0;
 
 
@@ -100,8 +101,8 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       readonly [number, number],
     ];
 
-    //const speedMap = [0.3, 0.55, 0.35, 0.2] as const;
-    const speedMap = [0, 0, 0, 0] as const;
+    const speedMap = [0.3, 0.55, 0.35, 0.15] as const;
+    //const speedMap = [0, 0, 0, 0] as const;
 
     const localFramesSet = props.bonusTank ?  bonusTankFramesSet : enemyIndexFramesSets;
     const propsLocal = {
@@ -126,6 +127,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
 
     this.initIndexPosition = initIndexPosition;
     this.moveDirection = 'down';
+    this.isMoving = true;
   }
 
   destroy(sceneObject?: SceneObjectClass) {
@@ -134,14 +136,42 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
 
     if (this.lvl < 1) {
       super.destroy(sceneObject);
+
+      clearInterval(this.interval);
       return;
     }
 
-    if (this.bonusTank) return;
+    if (this.bonusTank) {
+      const roll = Math.random();
+
+      if (roll < 0.9) {
+        this.bonusTank = false;
+
+        //@ts-ignore I hate this TS behavior of TS - substraction from LVL type gives number type
+        this.framesSet = this.enemyIndexFramesSets[this.index - 1][this.lvl][this.moveDirection];
+        this.userIndexFramesSets = this.enemyIndexFramesSets[this.index - 1];
+      }
+        return;
+    }
 
     // TODO: remove ts-ignore
     //@ts-ignore
     this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
+  }
+
+  emit() {
+    super.emit();
+
+    if (this.index === 4) {
+      this.interval = setInterval(() => {
+        if (this.lvl === 4) return;
+        this.lvl += 1;
+        //@ts-ignore
+        this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
+      }, 3000)
+    }
+
+    return this;
   }
 
   renderFn(ctx: CanvasRenderingContext2D, ts: number) {

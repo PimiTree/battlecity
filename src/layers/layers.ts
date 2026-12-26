@@ -93,7 +93,7 @@ new EnemyTankSceneObjectClass({
   spawnPosition: 1,
   lvl: 4,
   boxHighlight: true,
-  bonusTank: true
+  bonusTank: false
 }).emit()
 
 new EnemyTankSceneObjectClass({
@@ -101,7 +101,7 @@ new EnemyTankSceneObjectClass({
   spawnPosition: 2,
   lvl: 4,
   boxHighlight: true,
-  bonusTank: true
+  bonusTank: false
 }).emit()
 
 new EnemyTankSceneObjectClass({
@@ -109,7 +109,7 @@ new EnemyTankSceneObjectClass({
   spawnPosition: 3,
   lvl: 4,
   boxHighlight: true,
-  bonusTank: true
+  bonusTank: false
 }).emit()
 
 
