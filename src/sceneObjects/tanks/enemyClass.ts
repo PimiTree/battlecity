@@ -1,5 +1,5 @@
 import {TankSceneObjectClass} from "./tankClass.ts";
-import type {LVL, TankFramesSet} from "../../types/types.ts";
+import type {LVL, MoveDirection, TankFramesSet} from "../../types/types.ts";
 
 import {getTank} from "../../loader/assetMapping.ts";
 import {sceneState} from "../../scene/sceneState.ts";
@@ -17,6 +17,9 @@ type UserTankClassProps = {
   boxHighlight?: boolean;
 }
 
+
+
+
 export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   index: UserTankClassProps['index'];
   userIndexFramesSets: TankFramesSet;
@@ -30,6 +33,11 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   bonusTankFramesSet;
   interval?: number;
   lastBonusSkinUpdate = 0;
+  stepTs = 0;
+  movingStep: {
+    lasts: number;
+    direction: MoveDirection;
+  } = this.generateStep();
 
 
   constructor(props: UserTankClassProps) {
@@ -126,12 +134,11 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
     this.userIndexFramesSets = localFramesSet[enemyIndex - 1];
 
     this.initIndexPosition = initIndexPosition;
-    this.moveDirection = 'down';
+    this.moveDirection = this.movingStep.direction;
     this.isMoving = true;
   }
 
   destroy(sceneObject?: SceneObjectClass) {
-
     this.lvl -= 1;
 
     if (this.lvl < 1) {
@@ -160,6 +167,8 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   }
 
   emit() {
+    this.stepTs = sceneState.ts;
+
     super.emit();
 
     if (this.index === 4) {
@@ -171,19 +180,49 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       }, 3000)
     }
 
+
     return this;
   }
 
   renderFn(ctx: CanvasRenderingContext2D, ts: number) {
+    if (ts - this.stepTs > this.movingStep.lasts) {
+      this.movingStep = this.generateStep();
+      this.moveDirection = this.movingStep.direction;
+      this.stepTs = ts;
+      this.framesSet =this.userIndexFramesSets[this.lvl][this.moveDirection];
+    }
+
     if (this.bonusTank && ts - this.lastBonusSkinUpdate > this.lasts + 100) {
       const silver = this.enemyIndexFramesSets[this.index - 1][1][this.moveDirection];
       const bonus = this.bonusTankFramesSet[this.index - 1][1][this.moveDirection];
 
+      this.userIndexFramesSets = this.framesSet === bonus ? this.enemyIndexFramesSets[this.index - 1] : this.bonusTankFramesSet[this.index - 1]
       this.framesSet = this.framesSet === bonus ? silver : bonus;
 
       this.lastBonusSkinUpdate = ts;
     }
 
+    if (Math.random() > 0.995) {
+      this.fire();
+    }
+
     super.renderFn(ctx, ts);
+  }
+
+  generateStep():{
+    lasts: number;
+    direction: MoveDirection;
+  } {
+    const directionRandom = Math.random();
+    return {
+      lasts: Math.random() * 1000,
+      direction: directionRandom < 0.25
+        ? 'top'
+        : directionRandom >= 0.25 && directionRandom < 0.5
+          ? 'right'
+          : directionRandom >= 0.5 && directionRandom < 0.75
+            ? 'down'
+            : 'left'
+    }
   }
 }

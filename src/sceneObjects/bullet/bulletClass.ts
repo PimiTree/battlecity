@@ -74,7 +74,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     this.xi = xi ?? this.sideCorrectionMap[this.moveDirection]()[0];
     this.yi = yi ?? this.sideCorrectionMap[this.moveDirection]()[1];
     this.framesSet = this.framesSets[this.moveDirection];
-    this.source.bulletCount = 1;
+    this.source.bulletCount += 1;
 
     super.emit();
 
@@ -102,7 +102,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
 
   destroy(sceneObject?: SceneObjectClass) {
     super.destroy(sceneObject);
-    this.source.bulletCount = 0;
+    this.source.bulletCount -= 1;
 
     new BoomSceneObjectClass({
       xi: this.xi + this.dx - 8,

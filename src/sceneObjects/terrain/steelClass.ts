@@ -50,27 +50,34 @@ export class SteelSceneObjectClass extends SceneObjectClass {
     }
 
     super(localProps);
-    
+
     this.registry = brickSteelRegistry;
-    
+
     this.boxHighlight = true;
     this.type = props.type;
     this.partsMap[this.type]();
   }
 
 
-  
-  
+
   destroy(caller?: BulletSceneObjectClass) {
     if (
       caller === undefined
-      || caller.constructor.name !== 'BulletSceneObjectClass'
-      || caller.source.lvl !== 4
+      || (
+        caller.constructor.name === 'BulletSceneObjectClass'
+        && caller.source.lvl !== 4
+        || caller.source.constructor.name === 'EnemyTankSceneObjectClass'
+      )
     ) {
-      super.destroy();
       return;
     }
-    
+
+    if (
+      caller.constructor.name !== 'BulletSceneObjectClass'
+    ) {
+      super.destroy();
+    }
+
     const direction = caller.moveDirection;
     
     if (direction === 'top' && this.hi > this.damageShift) {

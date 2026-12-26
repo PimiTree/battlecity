@@ -111,7 +111,7 @@ new EnemyTankSceneObjectClass({
   spawnPosition: 3,
   lvl: 4,
   boxHighlight: true,
-  bonusTank: false
+  bonusTank: true
 }).emit()
 
 
@@ -163,7 +163,7 @@ new BseSceneObjectClass({
 }).emit();
 
 
-const base = new BaseRigSceneObjectClass({material: 'steel'}).emit();
-base.flickering('brick');
+new BaseRigSceneObjectClass({material: 'steel'}).emit();
+//base.flickering('brick');
 
 
