@@ -22,7 +22,7 @@ export const sceneState = {
     return this.yMin + this.size;
   },
   rescale(value: number) {
-    return Math.round(value * this.scale);
+    return value * this.scale;
   },
   updateScale() {
     const cHeight = this.ctx.canvas.height;
@@ -53,10 +53,10 @@ export const sceneState = {
     h: number
   }) {
     return {
-      pass: rect.x >= this.xMin
-        && rect.y >= this.yMin
-        && rect.x + rect.w <= this.xMax
-        && rect.y + rect.h <= this.yMax,
+      pass: rect.x >= this.xMin - 2
+        && rect.y >= this.yMin - 2
+        && rect.x + rect.w <= this.xMax + 2
+        && rect.y + rect.h <= this.yMax + 2,
     }
   }
 }
