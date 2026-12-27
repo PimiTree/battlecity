@@ -17,6 +17,7 @@ import {IceSceneObjectClass} from "../sceneObjects/terrain/iceClass.ts";
 import {BseSceneObjectClass} from "../sceneObjects/base/baseClass.ts";
 import {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
 import {map_1} from "../maps/1.ts";
+import {cellPicker} from "../mapConstructor/cellPicker.ts";
 
 
 export const outCanvasLayer: RenderFn[] = [
@@ -114,6 +115,8 @@ new UserTankSceneObjectClass({
 //   boxHighlight: true,
 //   bonusTank: true
 // }).emit()
+
+cellPicker();
 
 
 
