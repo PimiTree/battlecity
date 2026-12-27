@@ -148,6 +148,13 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       return;
     }
 
+    this.bonusTankHitServe();
+
+    //@ts-ignore
+    this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
+  }
+
+  bonusTankHitServe() {
     if (this.bonusTank) {
       const roll = Math.random();
 
@@ -158,19 +165,20 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
         this.framesSet = this.enemyIndexFramesSets[this.index - 1][this.lvl][this.moveDirection];
         this.userIndexFramesSets = this.enemyIndexFramesSets[this.index - 1];
       }
-        return;
+      return;
     }
-
-    // TODO: remove ts-ignore
-    //@ts-ignore
-    this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
   }
 
   emit() {
     this.stepTs = sceneState.ts;
 
     super.emit();
+    this.armorTankPassivePerk();
 
+    return this;
+  }
+
+  armorTankPassivePerk() {
     if (this.index === 4) {
       this.interval = setInterval(() => {
         if (this.lvl === 4) return;
@@ -179,19 +187,18 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
         this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
       }, 3000)
     }
-
-
-    return this;
   }
 
-  renderFn(ctx: CanvasRenderingContext2D, ts: number) {
+  AI(ts: number) {
     if (ts - this.stepTs > this.movingStep.lasts) {
       this.movingStep = this.generateStep();
       this.moveDirection = this.movingStep.direction;
       this.stepTs = ts;
       this.framesSet =this.userIndexFramesSets[this.lvl][this.moveDirection];
     }
+  }
 
+  bonusTankServe(ts: number) {
     if (this.bonusTank && ts - this.lastBonusSkinUpdate > this.lasts + 100) {
       const silver = this.enemyIndexFramesSets[this.index - 1][1][this.moveDirection];
       const bonus = this.bonusTankFramesSet[this.index - 1][1][this.moveDirection];
@@ -201,11 +208,19 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
 
       this.lastBonusSkinUpdate = ts;
     }
+  }
 
+
+  fire() {
     if (Math.random() > 0.995) {
-      this.fire();
+      super.fire();
     }
+  }
 
+  renderFn(ctx: CanvasRenderingContext2D, ts: number) {
+    this.AI(ts);
+    this.bonusTankServe(ts);
+    this.fire();
     super.renderFn(ctx, ts);
   }
 

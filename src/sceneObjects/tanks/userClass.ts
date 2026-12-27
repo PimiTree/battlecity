@@ -22,36 +22,37 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
   keysIndexSets: readonly [Set<string>, Set<string>];
   actionIndexMap
     : readonly [Record<string, MoveDirection>, Record<string, MoveDirection>];
-
   initIndexPosition: readonly [
     readonly [number, number],
     readonly [number, number]
   ];
-
   fireButtonIndexMap: string[];
-
   userEffects: UsersEffects;
 
   lvlMap = {
     1: {
       speed: 0.35,
       bulletCount: 1,
-      bulletSpeed: 1
+      bulletSpeed: 1,
+      steelBlockDestroyAllowed: false
     },
     2: {
       speed: 0.45,
       bulletCount: 1,
-      bulletSpeed: 1.5
+      bulletSpeed: 1.5,
+      steelBlockDestroyAllowed: false
     },
     3: {
       speed: 0.45,
       bulletCount: 2,
-      bulletSpeed: 1.5
+      bulletSpeed: 1.5,
+      steelBlockDestroyAllowed: false
     },
     4: {
       speed: 0.45,
       bulletCount: 2,
-      bulletSpeed: 1.5
+      bulletSpeed: 1.5,
+      steelBlockDestroyAllowed: true
     }
   }
 
@@ -197,14 +198,23 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     this.speed = props.speed;
     this.bulletMaxCount = props.bulletCount;
     this.bulletsSpeed = props.bulletSpeed;
+    this.steelBlockDestroyAllowed = props.steelBlockDestroyAllowed;
+    this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
   }
 
   destroy(sceneObject?: SceneObjectClass) {
+    console.log(this.lvl)
+    if (this.lvl === 4) {
+      this.lvl = 3;
+      this.applyLVL();
+      return;
+    }
+
     super.destroy(sceneObject);
 
     globalEvents.keydownRef.effects.delete(this.userEffects.keydownRef[0]);
     globalEvents.keydownRef.effects.delete(this.userEffects.keydownRef[1]);
-    globalEvents.keyupRef.effects.delete(this.userEffects.keyupRef[0])
+    globalEvents.keyupRef.effects.delete(this.userEffects.keyupRef[0]);
   }
 
   emit() {

@@ -65,8 +65,7 @@ export class SteelSceneObjectClass extends SceneObjectClass {
       caller === undefined
       || (
         caller.constructor.name === 'BulletSceneObjectClass'
-        && caller.source.lvl !== 4
-        || caller.source.constructor.name === 'EnemyTankSceneObjectClass'
+        && !caller.source.steelBlockDestroyAllowed
       )
     ) {
       return;

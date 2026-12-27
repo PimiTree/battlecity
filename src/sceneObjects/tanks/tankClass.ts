@@ -16,6 +16,7 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   lvl: LVL;
   bulletsSpeed: number;
   prevSpeed: null | number = null;
+  steelBlockDestroyAllowed = false;
 
 
   constructor(props: TankClassProps) {
