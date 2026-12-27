@@ -28,7 +28,6 @@ export const sceneState = {
     const cHeight = this.ctx.canvas.height;
     const cWidth = this.ctx.canvas.width - this.rescale(32);
     const scaleBase =  cHeight > cWidth ? cWidth : cHeight;
-    console.log(cHeight, cWidth)
     this.scale = scaleBase / this.tCount / this.tPixelSize;
   },
   updateCanvasInternalSize() {

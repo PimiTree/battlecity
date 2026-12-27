@@ -84,20 +84,24 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
   collisionFn() {
     super.collisionFn();
 
-    if (
-      this.lastCollisionObject?.constructor.name === 'UserTankSceneObjectClass'
-      || this.lastCollisionObject?.constructor.name === 'EnemyTankSceneObjectClass'
-      || this.lastCollisionObject?.constructor.name === 'BseSceneObjectClass'
-    ) {
-      this.lastCollisionObject.destroy();
-    }
-    
-    if (
-      this.lastCollisionObject?.constructor.name === 'BrickSceneObjectClass'
-      || this.lastCollisionObject?.constructor.name === 'SteelSceneObjectClass'
-    ) {
-      this.lastCollisionObject.destroy(this);
-    }
+    this.lastCollisionObject.forEach((objectState) => {
+      if (
+        objectState.constructor.name === 'UserTankSceneObjectClass'
+        || objectState.constructor.name === 'EnemyTankSceneObjectClass'
+        || objectState.constructor.name === 'BseSceneObjectClass'
+      ) {
+        objectState.destroy();
+      }
+
+      if (
+        objectState.constructor.name === 'BrickSceneObjectClass'
+        ||objectState.constructor.name === 'SteelSceneObjectClass'
+      ) {
+        objectState.destroy(this);
+      }
+    })
+
+    if (this.lastCollisionObject.length > 0) this.destroy();
   }
 
   destroy(sceneObject?: SceneObjectClass) {
@@ -113,7 +117,6 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     requestAnimationFrame(() => {
       this.dx = 0;
       this.dy = 0;
-      this.lastCollisionObject = null;
     })
   }
 }

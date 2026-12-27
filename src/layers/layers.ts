@@ -16,6 +16,7 @@ import {GrassSceneObjectClass} from "../sceneObjects/terrain/grassClass.ts";
 import {IceSceneObjectClass} from "../sceneObjects/terrain/iceClass.ts";
 import {BseSceneObjectClass} from "../sceneObjects/base/baseClass.ts";
 import {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
+import {map_1} from "../sceneObjects/maps/1.ts";
 
 
 export const outCanvasLayer: RenderFn[] = [
@@ -90,29 +91,29 @@ new UserTankSceneObjectClass({
   boxHighlight: true,
 }).emit();
 
-new EnemyTankSceneObjectClass({
-  index: 2,
-  spawnPosition: 1,
-  lvl: 4,
-  boxHighlight: true,
-  bonusTank: false
-}).emit()
-
-new EnemyTankSceneObjectClass({
-  index: 3,
-  spawnPosition: 2,
-  lvl: 4,
-  boxHighlight: true,
-  bonusTank: false
-}).emit()
-
-new EnemyTankSceneObjectClass({
-  index: 4,
-  spawnPosition: 3,
-  lvl: 4,
-  boxHighlight: true,
-  bonusTank: true
-}).emit()
+// new EnemyTankSceneObjectClass({
+//   index: 2,
+//   spawnPosition: 1,
+//   lvl: 4,
+//   boxHighlight: true,
+//   bonusTank: false
+// }).emit()
+//
+// new EnemyTankSceneObjectClass({
+//   index: 3,
+//   spawnPosition: 2,
+//   lvl: 4,
+//   boxHighlight: true,
+//   bonusTank: false
+// }).emit()
+//
+// new EnemyTankSceneObjectClass({
+//   index: 4,
+//   spawnPosition: 3,
+//   lvl: 4,
+//   boxHighlight: true,
+//   bonusTank: true
+// }).emit()
 
 
 new WaterSceneObjectClass({
@@ -121,17 +122,27 @@ new WaterSceneObjectClass({
 }).emit();
 
 
+// new BrickSceneObjectClass({
+//   xi: sceneState.tPixelSize * 4,
+//   yi: sceneState.tPixelSize * 4,
+//   type: "topRight"
+// }).emit()
 new BrickSceneObjectClass({
   xi: sceneState.tPixelSize * 4,
   yi: sceneState.tPixelSize * 4,
-  type: "full"
+  type: "topLeft"
 }).emit()
-
 new BrickSceneObjectClass({
-  xi: sceneState.tPixelSize * 5,
-  yi: sceneState.tPixelSize * 5,
-  type: 'left'
+  xi: sceneState.tPixelSize * 4,
+  yi: sceneState.tPixelSize * 4,
+  type: "downLeft"
 }).emit()
+// new BrickSceneObjectClass({
+//   xi: sceneState.tPixelSize * 4,
+//   yi: sceneState.tPixelSize * 4,
+//   type: "downRight"
+// }).emit()
+
 
 new SteelSceneObjectClass({
   xi: sceneState.tPixelSize * 6,
@@ -165,5 +176,19 @@ new BseSceneObjectClass({
 
 new BaseRigSceneObjectClass({material: 'steel'}).emit();
 //base.flickering('brick');
+
+/*
+map_1().forEach((row, r) => {
+  row.forEach((cell, c) => {
+    if (cell === null) return;
+
+    new cell.class({
+      xi: sceneState.tPixelSize * c,
+      yi: sceneState.tPixelSize * r,
+      type: cell.type
+    }).emit();
+  })
+})
+*/
 
 

@@ -159,7 +159,7 @@ export class MovableSceneObjectClass extends SceneObjectClass {
   moveDirection: MoveDirection;
   movingInputSequence: MoveDirection[] = [];
   collisionException:Set<SceneObjectClass> = new Set();
-  lastCollisionObject?: null | SceneObjectClass;
+  lastCollisionObject: SceneObjectClass[] = [];
   
   isTankCollidable?: boolean;
   isBulletCollidable?: boolean;
@@ -187,6 +187,7 @@ export class MovableSceneObjectClass extends SceneObjectClass {
     ctx: CanvasRenderingContext2D,
     ts: number
   ) {
+    this.lastCollisionObject.length = 0;
     this.calcFn(ts);
     this.collisionFn();
     this.drawFn(ctx);
@@ -205,44 +206,53 @@ export class MovableSceneObjectClass extends SceneObjectClass {
     if (
       this === objectState
       || this.collisionException.has(objectState)
-    ) return;
+    ) return false;
+
 
     const res = resolveAABBCollision(this.rect, objectState.rect);
-    if (!res.colliding) return;
+    if (!res.colliding) return false;
 
-    this.lastCollisionObject = objectState;
 
-    if (this.isMoving) {
-      this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
-    }
 
-    if (this.destroyOnCollision) {
-      this.destroy();
-    }
+    this.lastCollisionObject.push(objectState);
+
+    // if (this.destroyOnCollision) {
+    //   this.destroy();
+    // }
     if (objectState.destroyOnCollision) {
       objectState.destroy();
     }
+
+    return true;
   }
   
   collisionFn() {
     this.sceneCollision();
-   
+
+    let isCollided = false;
+    this.isWatterCollidable && waterRegistry.forEach((objectState) => {
+      const isCollidedLocal = this.objectCollision(objectState);
+      if (!isCollided) isCollided = isCollidedLocal;
+    })
+    this.isBrickCollidable && brickSteelRegistry.forEach((objectState) => {
+      const isCollidedLocal = this.objectCollision(objectState);
+      if (!isCollided) isCollided = isCollidedLocal;
+    })
+    this.isBaseCollidable && baseRegistry.forEach((objectState) => {
+      const isCollidedLocal = this.objectCollision(objectState);
+      if (!isCollided) isCollided = isCollidedLocal;
+    })
     this.isTankCollidable && tankRegistry.forEach((objectState) => {
-      this.objectCollision(objectState);
+      const isCollidedLocal = this.objectCollision(objectState);
+      if (!isCollided) isCollided = isCollidedLocal;
     })
     this.isBulletCollidable && bulletRegistry.forEach((objectState) => {
-      this.objectCollision(objectState);
-    })
-    this.isWatterCollidable && waterRegistry.forEach((objectState) => {
-      this.objectCollision(objectState);
-    })
-    
-    this.isBrickCollidable && brickSteelRegistry.forEach((objectState) => {
-      this.objectCollision(objectState);
+      const isCollidedLocal =   this.objectCollision(objectState);
+      if (!isCollided) isCollided = isCollidedLocal;
     })
 
-    this.isBaseCollidable && baseRegistry.forEach((objectState) => {
-      this.objectCollision(objectState);
-    })
+    if (this.isMoving && isCollided) {
+      this[movingMap[this.moveDirection]] -= this.speed * signMap[this.moveDirection];
+    }
   }
 }

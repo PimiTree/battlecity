@@ -10,7 +10,7 @@ import type {MoveDirection} from "../../types/types.ts";
 type BrickSceneObjectClassProps = {
   xi: number;
   yi: number;
-  type: MoveDirection | 'full' | 'bottomRight' | 'bottomLeft';
+  type: MoveDirection | 'full' | 'downRight' | 'downLeft' | 'topRight' | 'topLeft';
 }
 
 export class BrickSceneObjectClass extends SceneObjectClass {
@@ -34,12 +34,20 @@ export class BrickSceneObjectClass extends SceneObjectClass {
     left: () => {
       this.wi -= this.cutShift;
     },
-    bottomRight: () => {
+    downRight: () => {
       this.partsMap.down();
       this.partsMap.right();
     },
-    bottomLeft: () => {
+    downLeft: () => {
       this.partsMap.down();
+      this.partsMap.left();
+    },
+    topRight: () => {
+      this.partsMap.top();
+      this.partsMap.right();
+    },
+    topLeft: () => {
+      this.partsMap.top();
       this.partsMap.left();
     }
   };
