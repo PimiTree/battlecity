@@ -10,7 +10,7 @@ export const sceneState = {
     return this.rescale(this.tCount * this.tPixelSize)
   }, 
   get xMin() {
-    return (this.ctx.canvas.width - this.size) / 2
+    return (this.ctx.canvas.width - this.size) / 2 - this.rescale(16);
   },
   get xMax() {
     return this.xMin + this.size;
@@ -26,9 +26,9 @@ export const sceneState = {
   },
   updateScale() {
     const cHeight = this.ctx.canvas.height;
-    const cWidth = this.ctx.canvas.width;
+    const cWidth = this.ctx.canvas.width - this.rescale(32);
     const scaleBase =  cHeight > cWidth ? cWidth : cHeight;
-    
+    console.log(cHeight, cWidth)
     this.scale = scaleBase / this.tCount / this.tPixelSize;
   },
   updateCanvasInternalSize() {

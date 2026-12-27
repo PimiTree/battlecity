@@ -38,6 +38,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
     lasts: number;
     direction: MoveDirection;
   } = this.generateStep();
+  fireChance = 0.994;
 
 
   constructor(props: UserTankClassProps) {
@@ -212,7 +213,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
 
 
   fire() {
-    if (Math.random() > 0.995) {
+    if (Math.random() > this.fireChance) {
       super.fire();
     }
   }

@@ -11,7 +11,6 @@ export const grid: RenderFn = (
   const XShift = sceneState.xMin;
   const YShift = sceneState.yMin;
   
-  
   for (let i = 0; i <= sceneState.tCount; i++) {
     ctx.fillRect(
       sceneState.rescale(i *  sceneState.tPixelSize) + XShift,
