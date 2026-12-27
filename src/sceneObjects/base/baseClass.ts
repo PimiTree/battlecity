@@ -10,7 +10,7 @@ import {sceneState} from "../../scene/sceneState.ts";
 
 
 
-export class BseSceneObjectClass extends SceneObjectClass {
+export class BaseSceneObjectClass extends SceneObjectClass {
   destroyed = false;
   constructor() {
     const localProps = {
@@ -33,7 +33,7 @@ export class BseSceneObjectClass extends SceneObjectClass {
 
   destroy(_?: MovableSceneObjectClass) {
     if (this.destroyed) return;
-    // super.destroy();
+    super.destroy();
     this.framesSet = [sprites16.base()[1]];
 
     new BoomSceneObjectClass({

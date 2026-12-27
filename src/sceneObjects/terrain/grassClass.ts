@@ -3,6 +3,7 @@ import {highTerrain} from "../../layers/layers.ts";
 import {sprites16} from "../../loader/assetMapping.ts";
 import {BasicTerrainSceneObjectClass} from "./basicTerrainClass.ts";
 import type {MoveDirection} from "../../types/types.ts";
+import {grassRegistry} from "../objectRegistry.ts";
 
 
 
@@ -25,5 +26,7 @@ export class GrassSceneObjectClass extends BasicTerrainSceneObjectClass {
     }
 
     super(localProps);
+
+    this.registry = grassRegistry;
   }
 }

@@ -42,7 +42,7 @@ export class SteelSceneObjectClass extends BasicTerrainSceneObjectClass {
       || (
         caller.constructor.name === 'BulletSceneObjectClass'
         && !caller.source.steelBlockDestroyAllowed
-      )
+      ) 
     ) {
       return;
     }

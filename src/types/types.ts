@@ -23,14 +23,18 @@ export interface Rect {
   h: number;
 }
 
-export type SceneObjectClassProps = {
-  framesSet: [number, number][];
-  img: HTMLImageElement;
-  layer: RenderFn[];
-  ts?: number;
-  frameCount?: number;
-  maxFrame?: number;
-  lasts?: number;
+
+export type RectRenderObjectClassProps = {
+  color: string;
+  xi?: number;
+  yi?: number;
+  wi?: number;
+  hi?: number;
+  boxHighlight?: boolean;
+}
+
+export type RenderObjectClassProps = {
+  layer?: RenderFn[];
   xi?: number;
   yi?: number;
   dx?: number;
@@ -38,6 +42,16 @@ export type SceneObjectClassProps = {
   wi?: number;
   hi?: number;
   boxHighlight?: boolean;
+}
+
+export type SceneObjectClassProps = RenderObjectClassProps & {
+  layer: RenderFn[];
+  framesSet: [number, number][];
+  img: HTMLImageElement;
+  ts?: number;
+  frameCount?: number;
+  maxFrame?: number;
+  lasts?: number;
   destroyAtLastFrame?: boolean;
   destroyOnCollision?: boolean
 }

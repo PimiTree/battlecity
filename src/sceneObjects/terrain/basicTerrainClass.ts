@@ -112,4 +112,8 @@ export class BasicTerrainSceneObjectClass extends SceneObjectClass {
 
     super.destroy();
   }
+
+  objectDestroy() {
+    super.destroy();
+  }
 }

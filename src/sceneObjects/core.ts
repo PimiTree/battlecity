@@ -1,5 +1,8 @@
 import type {RenderFn} from "../engine/types/types.ts";
-import type {MovableSceneObjectClassProps, MoveDirection, Point, SceneObjectClassProps} from "../types/types.ts";
+import type {
+  MovableSceneObjectClassProps, MoveDirection, Point,
+  RectRenderObjectClassProps, RenderObjectClassProps, SceneObjectClassProps
+} from "../types/types.ts";
 
 import {sceneState} from "../scene/sceneState.ts";
 import {movingMap, signMap} from "../constants.ts";
@@ -9,35 +12,22 @@ import {resolveAABBCollision} from "../collision/collision.ts";
 
 
 
-export class SceneObjectClass {
-  img: HTMLImageElement;
-  framesSet: Point[];
-  ts: number;
-  frameCount: number;
-  maxFrame: number;
-  lasts: number;
+// Knows only how to render with ctx: no sprites, frames or collisions.
+// Layer is optional: without it emit/destroy do nothing, call renderFn(ctx, ts) directly.
+// Override drawFn to draw, then call super.drawFn(ctx) to keep boxHighlight on top.
+export class RenderObjectClass {
   xi: number;
   yi: number;
   dx: number;
   dy: number;
   wi: number;
   hi: number;
-  layer: RenderFn[];
+  layer?: RenderFn[];
   boundRenderFn: RenderFn | null = null;
-  boxHighlight: boolean = false;
-  destroyAtLastFrame: boolean = false;
-  destroyOnCollision: boolean = false;
-  registry?: typeof tankRegistry | typeof bulletRegistry | typeof waterRegistry;
-  
-  constructor(props: SceneObjectClassProps) {
-    this.img = props.img;
-    this.framesSet = props.framesSet;
+  boxHighlight: boolean;
+
+  constructor(props: RenderObjectClassProps) {
     this.layer = props.layer;
-    
-    this.framesSet = props.framesSet;
-    this.ts = props.ts ?? performance.now();
-    this.maxFrame = props.maxFrame ?? props.framesSet.length - 1;
-    this.lasts = props.lasts ?? 100;
     this.xi = props.xi ?? 0;
     this.yi = props.yi ?? 0;
     this.dx = props.dx ?? 0;
@@ -45,8 +35,6 @@ export class SceneObjectClass {
     this.wi = props.wi ?? 16;
     this.hi = props.hi ?? 16;
     this.boxHighlight = props.boxHighlight ?? false;
-    this.destroyAtLastFrame = props.destroyAtLastFrame ?? false;
-    this.frameCount = 0;
   }
   get rect() {
     return {
@@ -55,6 +43,90 @@ export class SceneObjectClass {
       w:sceneState.rescale(this.wi),
       h:sceneState.rescale(this.hi)
     }
+  }
+  renderFn(
+    ctx: CanvasRenderingContext2D,
+    ts: number
+  ) {
+    this.calcFn(ts);
+    this.drawFn(ctx);
+  }
+
+  calcFn(
+    //@ts-ignore
+    ts: number
+  ) {
+
+  }
+
+  drawFn(
+    ctx: CanvasRenderingContext2D,
+  ) {
+    const rect = this.rect;
+    if (this.boxHighlight) {
+      ctx.strokeStyle = 'lime';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h
+      );
+      ctx.fillStyle = '';
+    }
+  }
+  filterLayer(
+    layer?: RenderFn[]
+  ) {
+    const localLayer = layer ?? this.layer;
+    if (!localLayer) return;
+
+    const bulletsLocal = localLayer.filter((fn) => fn !== this.boundRenderFn);
+    localLayer.length = 0;
+    localLayer.push(...bulletsLocal);
+  }
+  setLayer(
+    layer?: RenderFn[]
+  ) {
+    const localLayer = layer ?? this.layer;
+    if (!localLayer) return;
+
+    if (this.boundRenderFn === null) this.boundRenderFn = this.renderFn.bind(this);
+    localLayer.push(this.boundRenderFn);
+  }
+  emit() {
+    this.setLayer();
+
+    return this;
+  }
+  destroy() {
+    this.filterLayer();
+  }
+}
+
+export class SceneObjectClass extends RenderObjectClass {
+  // type only: a real field would reset the value set by super()
+  declare layer: RenderFn[];
+  img: HTMLImageElement;
+  framesSet: Point[];
+  ts: number;
+  frameCount: number;
+  maxFrame: number;
+  lasts: number;
+  destroyAtLastFrame: boolean = false;
+  destroyOnCollision: boolean = false;
+  registry?: typeof tankRegistry | typeof bulletRegistry | typeof waterRegistry;
+  
+  constructor(props: SceneObjectClassProps) {
+    super(props);
+
+    this.img = props.img;
+    this.framesSet = props.framesSet;
+    this.ts = props.ts ?? performance.now();
+    this.maxFrame = props.maxFrame ?? props.framesSet.length - 1;
+    this.lasts = props.lasts ?? 100;
+    this.destroyAtLastFrame = props.destroyAtLastFrame ?? false;
+    this.frameCount = 0;
   }
   frameCounter(
     ts: number,
@@ -76,19 +148,10 @@ export class SceneObjectClass {
     ctx: CanvasRenderingContext2D,
     ts: number
   ) {
-    this.calcFn(ts);
-    this.drawFn(ctx);
+    super.renderFn(ctx, ts);
     this.frameCounter(ts);
   }
-
-
-  calcFn(
-    //@ts-ignore
-    ts: number
-  ) {
-
-  }
-
+  
   drawFn(
     ctx: CanvasRenderingContext2D,
   ) {
@@ -105,35 +168,10 @@ export class SceneObjectClass {
       rect.h
     );
 
-    if (this.boxHighlight) {
-      ctx.strokeStyle = 'lime';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h
-      );
-      ctx.fillStyle = '';
-    }
-  }
-  filterLayer(
-    layer?: RenderFn[]
-  ) {
-    const localLayer = layer ?? this.layer;
-    const bulletsLocal = localLayer.filter((fn) => fn !== this.boundRenderFn);
-    localLayer.length = 0;
-    localLayer.push(...bulletsLocal);
-  }
-  setLayer(
-    layer?: RenderFn[]
-  ) {
-    const localLayer = layer ?? this.layer;
-    if (this.boundRenderFn === null) this.boundRenderFn = this.renderFn.bind(this);
-    localLayer.push(this.boundRenderFn);
+    super.drawFn(ctx);
   }
   emit() {
-    this.setLayer();
+    super.emit();
     this.addToCollidableRegistries();
     
     return this;
@@ -141,7 +179,7 @@ export class SceneObjectClass {
 
   //@ts-ignore  ignore that sceneObject not used
   destroy(sceneObject?: SceneObjectClass) {
-    this.filterLayer();
+    super.destroy();
     this.removeFromCollidableRegistry();
   }
   
@@ -211,9 +249,7 @@ export class MovableSceneObjectClass extends SceneObjectClass {
 
     const res = resolveAABBCollision(this.rect, objectState.rect);
     if (!res.colliding) return false;
-
-
-
+    
     this.lastCollisionObject.push(objectState);
 
     // if (this.destroyOnCollision) {

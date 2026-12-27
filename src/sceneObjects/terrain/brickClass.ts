@@ -30,7 +30,5 @@ export class BrickSceneObjectClass extends BasicTerrainSceneObjectClass {
     super(localProps);
     
     this.registry = brickSteelRegistry;
-    
-
   }
 }

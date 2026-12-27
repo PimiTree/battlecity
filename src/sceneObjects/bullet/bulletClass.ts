@@ -88,7 +88,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
       if (
         objectState.constructor.name === 'UserTankSceneObjectClass'
         || objectState.constructor.name === 'EnemyTankSceneObjectClass'
-        || objectState.constructor.name === 'BseSceneObjectClass'
+        || objectState.constructor.name === 'BaseSceneObjectClass'
       ) {
         objectState.destroy();
       }
