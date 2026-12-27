@@ -102,12 +102,10 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     ] as const;
 
     const initIndexPosition = [
-      // [sceneState.tPixelSize * 3,
-      //   sceneState.tPixelSize * 12],
-      [sceneState.tPixelSize * 2,
-        sceneState.tPixelSize * 4],
-      [sceneState.tPixelSize * 9,
-        sceneState.tPixelSize * 12]
+      [sceneState.tPixelSize * 6,
+        sceneState.tPixelSize * 24],
+      [sceneState.tPixelSize * 18,
+        sceneState.tPixelSize * 24]
     ] as const;
 
     const fireButtonIndexMap = ['ShiftLeft', 'ShiftRight'];

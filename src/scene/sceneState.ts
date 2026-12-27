@@ -1,8 +1,8 @@
 
 
 export const sceneState = {
-  tCount: 13,
-  tPixelSize: 16,
+  tCount: 26,
+  tPixelSize: 8,
   scale: 1,
   ts: 0,
   ctx: document.createElement('canvas').getContext('2d')!,

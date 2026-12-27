@@ -16,7 +16,7 @@ import {GrassSceneObjectClass} from "../sceneObjects/terrain/grassClass.ts";
 import {IceSceneObjectClass} from "../sceneObjects/terrain/iceClass.ts";
 import {BseSceneObjectClass} from "../sceneObjects/base/baseClass.ts";
 import {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
-import {map_1} from "../sceneObjects/maps/1.ts";
+import {map_1} from "../maps/1.ts";
 
 
 export const outCanvasLayer: RenderFn[] = [
@@ -116,62 +116,10 @@ new UserTankSceneObjectClass({
 // }).emit()
 
 
-new WaterSceneObjectClass({
-  xi: sceneState.tPixelSize * 3,
-  yi: sceneState.tPixelSize * 3,
-}).emit();
 
 
-// new BrickSceneObjectClass({
-//   xi: sceneState.tPixelSize * 4,
-//   yi: sceneState.tPixelSize * 4,
-//   type: "topRight"
-// }).emit()
-new BrickSceneObjectClass({
-  xi: sceneState.tPixelSize * 4,
-  yi: sceneState.tPixelSize * 4,
-  type: "topLeft"
-}).emit()
-new BrickSceneObjectClass({
-  xi: sceneState.tPixelSize * 4,
-  yi: sceneState.tPixelSize * 4,
-  type: "downLeft"
-}).emit()
-// new BrickSceneObjectClass({
-//   xi: sceneState.tPixelSize * 4,
-//   yi: sceneState.tPixelSize * 4,
-//   type: "downRight"
-// }).emit()
 
-
-new SteelSceneObjectClass({
-  xi: sceneState.tPixelSize * 6,
-  yi: sceneState.tPixelSize * 6,
-  type: "full"
-}).emit()
-
-new SteelSceneObjectClass({
-  xi: sceneState.tPixelSize * 7,
-  yi: sceneState.tPixelSize * 7,
-  type: 'left'
-}).emit()
-
-
-new GrassSceneObjectClass({
-  xi: sceneState.tPixelSize * 8,
-  yi: sceneState.tPixelSize * 8,
-}).emit()
-
-new IceSceneObjectClass({
-  xi: sceneState.tPixelSize * 9,
-  yi: sceneState.tPixelSize * 9,
-}).emit()
-
-
-new BseSceneObjectClass({
-  xi: sceneState.tPixelSize * 6,
-  yi: sceneState.tPixelSize * 12,
-}).emit();
+new BseSceneObjectClass().emit();
 
 
 new BaseRigSceneObjectClass({material: 'steel'}).emit();

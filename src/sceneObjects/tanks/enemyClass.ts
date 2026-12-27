@@ -102,8 +102,8 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
 
     const initIndexPosition = [
       [0,0],
-      [sceneState.tPixelSize * 6, 1],
-      [sceneState.tPixelSize * 12, 1]
+      [sceneState.tPixelSize * 12, 0],
+      [sceneState.tPixelSize * 24, 0]
     ] as [
       readonly [number, number],
       readonly [number, number],

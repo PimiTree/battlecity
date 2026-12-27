@@ -1,42 +1,21 @@
-import {SceneObjectClass} from "../core.ts";
 import {sprites} from "../../loader/assets.ts";
 import {lowerTerrain} from "../../layers/layers.ts";
 import {sprites16} from "../../loader/assetMapping.ts";
 import {brickSteelRegistry} from "../objectRegistry.ts";
 import type {MoveDirection} from "../../types/types.ts";
 import type {BulletSceneObjectClass} from "../bullet/bulletClass.ts";
+import {BasicTerrainSceneObjectClass} from "./basicTerrainClass.ts";
 
 
 
 type SteelSceneObjectClassProps = {
   xi: number;
   yi: number;
-  type: MoveDirection | 'full';
+  type: MoveDirection | 'full' | 'downRight' | 'downLeft' | 'topRight' | 'topLeft';
 }
 
-export class SteelSceneObjectClass extends SceneObjectClass {
-  damageShift = 8;
-  cutShift = 8;
-  partsMap: Record<SteelSceneObjectClassProps['type'], () => void> = {
-    full: () =>{},
-    top: () => {
-      this.hi -= this.cutShift;
-    },
-    right: () => {
-      this.framesSet[0][0] += this.cutShift;
-      this.dx += this.cutShift;
-      this.wi -= this.cutShift;
-    },
-    down: () => {
-      this.framesSet[0][1] += this.cutShift;
-      this.dy += this.cutShift;
-      this.hi -= this.cutShift;
-    },
-    left: () => {
-      this.wi -= this.cutShift;
-    },
-  };
-  type: MoveDirection | 'full';
+export class SteelSceneObjectClass extends BasicTerrainSceneObjectClass {
+
   constructor(props: SteelSceneObjectClassProps) {
     const localProps = {
       ...props,
@@ -46,16 +25,13 @@ export class SteelSceneObjectClass extends SceneObjectClass {
       yi: props.yi,
       framesSet: [sprites16.steel()[0]],
       wi: 16,
-      hi: 16
+      hi: 16,
+      damageShift: 8
     }
 
     super(localProps);
 
     this.registry = brickSteelRegistry;
-
-    this.boxHighlight = true;
-    this.type = props.type;
-    this.partsMap[this.type]();
   }
 
 

@@ -83,26 +83,26 @@ export class BaseRigSceneObjectClass {
 
   emit() {
     this.topLeft = new this.materialMap[this.material]({
-      xi: sceneState.tPixelSize * 5.5,
-      yi: sceneState.tPixelSize * 11,
+      xi: sceneState.tPixelSize * 11,
+      yi: sceneState.tPixelSize * 22,
       type: 'down'
     }).emit();
 
     this.topRight = new this.materialMap[this.material]({
-      xi: sceneState.tPixelSize * 6.5,
-      yi: sceneState.tPixelSize * 11,
+      xi: sceneState.tPixelSize * 13,
+      yi: sceneState.tPixelSize * 22,
       type: 'down'
     }).emit();
 
     this.left = new this.materialMap[this.material]({
-      xi: sceneState.tPixelSize * 7,
-      yi: sceneState.tPixelSize * 12,
+      xi: sceneState.tPixelSize * 14,
+      yi: sceneState.tPixelSize * 24,
       type: 'left'
     }).emit();
 
     this.right = new this.materialMap[this.material]({
-      xi: sceneState.tPixelSize * 5,
-      yi: sceneState.tPixelSize * 12,
+      xi: sceneState.tPixelSize * 10,
+      yi: sceneState.tPixelSize * 24,
       type: 'right'
     }).emit();
 
