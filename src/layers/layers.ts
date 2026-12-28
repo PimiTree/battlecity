@@ -15,6 +15,7 @@ import {stage_2} from "../maps/stages.ts";
 import {sceneState} from "../scene/sceneState.ts";
 import * as Terrain from "../sceneObjects/terrain/Terrain.ts";
 import {EnemyTankSceneObjectClass} from "../sceneObjects/tanks/enemyClass.ts";
+import {BonusSceneObjectClass} from "../sceneObjects/bonus/bonusClass.ts";
 
 
 
@@ -35,6 +36,7 @@ export const serviceLayer: RenderFn[] = [
 
 export const lowerTerrain: RenderFn[] = [];
 export const highTerrain: RenderFn[] = [];
+export const bonusLayer: RenderFn[] = [];
 
 export const layers: RenderFn[][] = [
   outCanvasLayer,
@@ -44,6 +46,7 @@ export const layers: RenderFn[][] = [
   bulletsLayer,
   boomLayer,
   highTerrain,
+  bonusLayer,
   serviceLayer
 ]
 
@@ -67,35 +70,44 @@ cellPicker();
 new BaseSceneObjectClass().emit();
 
 
-new BaseRigSceneObjectClass({material: 'steel'}).emit();
+const base = new BaseRigSceneObjectClass({material: 'steel'}).emit();
+
+
+sceneState.base = base;
 //base.flickering('brick');
 
-new EnemyTankSceneObjectClass({
-  index: 1,
-  spawnPosition: 1,
-  lvl: 1
-}).emit();
-new EnemyTankSceneObjectClass({
-  index: 1,
-  spawnPosition: 2,
-  lvl: 1
-}).emit();
-new EnemyTankSceneObjectClass({
-  index: 1,
-  spawnPosition: 3,
-  lvl: 1
-}).emit();
+// new EnemyTankSceneObjectClass({
+//   index: 1,
+//   spawnPosition: 1,
+//   lvl: 1
+// }).emit();
+// new EnemyTankSceneObjectClass({
+//   index: 1,
+//   spawnPosition: 2,
+//   lvl: 1
+// }).emit();
+// new EnemyTankSceneObjectClass({
+//   index: 1,
+//   spawnPosition: 3,
+//   lvl: 1
+// }).emit();
 
 
-stage_2().forEach((row, r) => {
-  row.forEach((cell, c) => {
-    if (cell === null) return;
-    new Terrain[cell]({
-      xi: sceneState.tPixelSize * c,
-      yi: sceneState.tPixelSize * r,
-      type: 'topLeft'
-    }).emit();
-  });
-});
+// stage_2().forEach((row, r) => {
+//   row.forEach((cell, c) => {
+//     if (cell === null) return;
+//     new Terrain[cell]({
+//       xi: sceneState.tPixelSize * c,
+//       yi: sceneState.tPixelSize * r,
+//       type: 'topLeft'
+//     }).emit();
+//   });
+// });
+
+new BonusSceneObjectClass({
+  type: 'helmet',
+  xi: sceneState.tPixelSize * 10,
+  yi: sceneState.tPixelSize * 10,
+}).emit()
 
 

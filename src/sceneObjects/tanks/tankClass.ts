@@ -70,7 +70,7 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   collisionFn() {
     super.collisionFn();
 
-    if (this.lastCollisionObject.some((objectState) => objectState.constructor.name === 'BulletSceneObjectClass')) this.destroy();
+    if (this.lastCollisionObject.values().some((objectState) => objectState.constructor.name === 'BulletSceneObjectClass')) this.destroy();
     
     iceRegistry.forEach((objectState) => {
       const res = resolveAABBCollision(this.rect, objectState.rect);

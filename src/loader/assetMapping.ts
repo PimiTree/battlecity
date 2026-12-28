@@ -73,7 +73,7 @@ export const sprites16: Record<string,() => Asset[]> = {
   ],
   spawn: () => sized(16, 16, [[256, 96], [272, 96], [288, 96], [304, 96]]),
   drop: () => sized(16, 16, [[352, 96]]),
-  // helmet, clock, shovel, star, grenade, tank, gun
+                                        // helmet,      clock,      shovel,     star,     grenade,      tank,       gun
   powerUps: () => sized(16, 16, [[256, 112], [272, 112], [288, 112], [304, 112], [320, 112], [336, 112], [352, 112]]),
   smallExplosion: () => sized(16, 16, [[256, 128], [272, 128], [288, 128]]),
   shield: () => sized(16, 16, [[256, 144], [272, 144]]),

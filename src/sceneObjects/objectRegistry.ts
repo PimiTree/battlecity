@@ -13,3 +13,4 @@ export const brickSteelRegistry = new Set<SceneObjectClass>();
 export const iceRegistry = new Set<IceSceneObjectClass>();
 export const baseRegistry = new Set<BaseSceneObjectClass>();
 export const grassRegistry = new Set<GrassSceneObjectClass>();
+

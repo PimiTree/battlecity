@@ -6,7 +6,13 @@ import type {
 
 import {sceneState} from "../scene/sceneState.ts";
 import {movingMap, signMap} from "../constants.ts";
-import {baseRegistry, brickSteelRegistry, bulletRegistry, tankRegistry, waterRegistry} from "./objectRegistry.ts";
+import {
+  baseRegistry,
+  brickSteelRegistry,
+  bulletRegistry,
+  tankRegistry,
+  waterRegistry
+} from "./objectRegistry.ts";
 
 import {resolveAABBCollision} from "../collision/collision.ts";
 
@@ -221,13 +227,14 @@ export class MovableSceneObjectClass extends SceneObjectClass {
   moveDirection: MoveDirection;
   movingInputSequence: MoveDirection[] = [];
   collisionException:Set<SceneObjectClass> = new Set();
-  lastCollisionObject: SceneObjectClass[] = [];
+  lastCollisionObject: Set<SceneObjectClass> = new Set();
   
   isTankCollidable?: boolean;
   isBulletCollidable?: boolean;
   isWatterCollidable?: boolean;
   isBrickCollidable?: boolean;
   isBaseCollidable?: boolean;
+ 
 
   constructor(props: MovableSceneObjectClassProps) {
     super(props);
@@ -249,7 +256,7 @@ export class MovableSceneObjectClass extends SceneObjectClass {
     ctx: CanvasRenderingContext2D,
     ts: number
   ) {
-    this.lastCollisionObject.length = 0;
+    this.lastCollisionObject.clear();
     this.calcFn(ts);
     this.collisionFn();
     this.drawFn(ctx);
@@ -274,7 +281,7 @@ export class MovableSceneObjectClass extends SceneObjectClass {
     const res = resolveAABBCollision(this.rect, objectState.rect);
     if (!res.colliding) return false;
     
-    this.lastCollisionObject.push(objectState);
+    this.lastCollisionObject.add(objectState);
     
     if (objectState.destroyOnCollision) {
       objectState.destroy();

@@ -102,7 +102,7 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
       }
     })
 
-    if (this.lastCollisionObject.length > 0) this.destroy();
+    if (this.lastCollisionObject.size > 0) this.destroy();
   }
 
   destroy(sceneObject?: SceneObjectClass) {
