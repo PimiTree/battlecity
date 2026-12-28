@@ -31,25 +31,25 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
 
   lvlMap = {
     1: {
-      speed: 0.35,
+      speed: 0.30,
       bulletCount: 1,
       bulletSpeed: 1,
       steelBlockDestroyAllowed: false
     },
     2: {
-      speed: 0.45,
+      speed: 0.40,
       bulletCount: 1,
       bulletSpeed: 1.5,
       steelBlockDestroyAllowed: false
     },
     3: {
-      speed: 0.45,
+      speed: 0.40,
       bulletCount: 2,
       bulletSpeed: 1.5,
       steelBlockDestroyAllowed: false
     },
     4: {
-      speed: 0.45,
+      speed: 0.40,
       bulletCount: 2,
       bulletSpeed: 1.5,
       steelBlockDestroyAllowed: true

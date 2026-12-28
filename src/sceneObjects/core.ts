@@ -12,9 +12,6 @@ import {resolveAABBCollision} from "../collision/collision.ts";
 
 
 
-// Knows only how to render with ctx: no sprites, frames or collisions.
-// Layer is optional: without it emit/destroy do nothing, call renderFn(ctx, ts) directly.
-// Override drawFn to draw, then call super.drawFn(ctx) to keep boxHighlight on top.
 export class RenderObjectClass {
   xi: number;
   yi: number;
@@ -25,7 +22,8 @@ export class RenderObjectClass {
   layer?: RenderFn[];
   boundRenderFn: RenderFn | null = null;
   boxHighlight: boolean;
-
+  descale: number = 1;
+  
   constructor(props: RenderObjectClassProps) {
     this.layer = props.layer;
     this.xi = props.xi ?? 0;
@@ -40,8 +38,8 @@ export class RenderObjectClass {
     return {
       x:sceneState.rescale(this.xi + this.dx) + sceneState.xMin,
       y:sceneState.rescale(this.yi + this.dy) + sceneState.yMin,
-      w:sceneState.rescale(this.wi),
-      h:sceneState.rescale(this.hi)
+      w:this.descale * sceneState.rescale(this.wi),
+      h:this.descale * sceneState.rescale(this.hi)
     }
   }
   renderFn(
@@ -251,10 +249,7 @@ export class MovableSceneObjectClass extends SceneObjectClass {
     if (!res.colliding) return false;
     
     this.lastCollisionObject.push(objectState);
-
-    // if (this.destroyOnCollision) {
-    //   this.destroy();
-    // }
+    
     if (objectState.destroyOnCollision) {
       objectState.destroy();
     }

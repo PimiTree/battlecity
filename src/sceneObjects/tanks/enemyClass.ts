@@ -69,7 +69,6 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
         4: getTank('silver', 7),
       }
     ] as const;
-
     const bonusTankFramesSet = [
       {
         1: getTank('red', 4),
@@ -97,9 +96,6 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       }
     ]
 
-
-    // hereMust be ActionMap
-
     const initIndexPosition = [
       [0,0],
       [sceneState.tPixelSize * 12, 0],
@@ -111,7 +107,6 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
     ];
 
     const speedMap = [0.3, 0.55, 0.35, 0.15] as const;
-    //const speedMap = [0, 0, 0, 0] as const;
 
     const localFramesSet = props.bonusTank ?  bonusTankFramesSet : enemyIndexFramesSets;
     const propsLocal = {

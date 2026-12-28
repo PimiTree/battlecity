@@ -17,6 +17,9 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   bulletsSpeed: number;
   prevSpeed: null | number = null;
   steelBlockDestroyAllowed = false;
+  descale= 0.90;
+  wi = 15;
+  hi = 15;
 
 
   constructor(props: TankClassProps) {
@@ -38,11 +41,9 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   fire() {
     if (this.bulletCount > 0) return;
     if (sceneState.ts - this.lastBulletEmitTs <= 200) return;
-
-
+    
     this.lastBulletEmitTs = sceneState.ts;
-
-
+    
     new BulletSceneObjectClass({source: this, speed: this.bulletsSpeed}).emit();
     if (this.bulletMaxCount === 2) {
       setTimeout(() => {

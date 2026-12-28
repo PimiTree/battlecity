@@ -11,6 +11,9 @@ import {UserTankSceneObjectClass} from "../sceneObjects/tanks/userClass.ts";
 import {BaseSceneObjectClass} from "../sceneObjects/base/baseClass.ts";
 import {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
 import {cellPicker} from "../mapConstructor/cellPicker.ts";
+import {stage_2} from "../maps/stages.ts";
+import {sceneState} from "../scene/sceneState.ts";
+import * as Terrain from "../sceneObjects/terrain/Terrain.ts";
 
 
 
@@ -26,7 +29,7 @@ export const bulletsLayer: RenderFn[] = [];
 export const boomLayer: RenderFn[] = [];
 
 export const serviceLayer: RenderFn[] = [
-  grid
+  //grid
 ]
 
 export const lowerTerrain: RenderFn[] = [];
@@ -47,13 +50,13 @@ export const layers: RenderFn[][] = [
 new UserTankSceneObjectClass({
   userIndex: 1,
   lvl: 1,
-  boxHighlight: true,
+  //boxHighlight: true,
 }).emit();
 
 new UserTankSceneObjectClass({
   userIndex: 2,
   lvl: 4,
-  boxHighlight: true,
+  //boxHighlight: true,
 }).emit();
 
 
@@ -68,15 +71,15 @@ new BaseRigSceneObjectClass({material: 'steel'}).emit();
 
 
 
-// stage_2().forEach((row, r) => {
-//   row.forEach((cell, c) => {
-//     if (cell === null) return;
-//     new Terrain[cell]({
-//       xi: sceneState.tPixelSize * c,
-//       yi: sceneState.tPixelSize * r,
-//       type: 'topLeft'
-//     }).emit();
-//   });
-// });
+stage_2().forEach((row, r) => {
+  row.forEach((cell, c) => {
+    if (cell === null) return;
+    new Terrain[cell]({
+      xi: sceneState.tPixelSize * c,
+      yi: sceneState.tPixelSize * r,
+      type: 'topLeft'
+    }).emit();
+  });
+});
 
 
