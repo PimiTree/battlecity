@@ -66,14 +66,14 @@ export class SteelSceneObjectClass extends BasicTerrainSceneObjectClass {
     }
 
     if (direction === 'right' && this.wi > this.damageShift) {
-      this.framesSet[0][0] += this.damageShift;
+      this.framesSet[0].point[0] += this.damageShift;
       this.dx += this.damageShift;
       this.wi -= this.damageShift;
       return
     }
 
     if (direction === 'down' && this.hi > this.damageShift) {
-      this.framesSet[0][1] += this.damageShift;
+      this.framesSet[0].point[1] += this.damageShift;
       this.dy += this.damageShift;
       this.hi -= this.damageShift;
       return

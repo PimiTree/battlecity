@@ -1,3 +1,4 @@
+import type {Asset} from "../../types/types.ts";
 import {SceneObjectClass} from "../core.ts";
 import {bigExplosion, sprites16} from "../../loader/assetMapping.ts";
 import {sprites} from "../../loader/assets.ts";
@@ -9,7 +10,7 @@ type BoomSceneObjectClassProps = {
   xi: number,
   yi: number,
   type?: 'small' | 'big' | 'full'
-  framesSet?: [number, number][];
+  framesSet?: Asset[];
 }
 
 

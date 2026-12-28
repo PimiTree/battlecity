@@ -14,6 +14,7 @@ import {cellPicker} from "../mapConstructor/cellPicker.ts";
 import {stage_2} from "../maps/stages.ts";
 import {sceneState} from "../scene/sceneState.ts";
 import * as Terrain from "../sceneObjects/terrain/Terrain.ts";
+import {EnemyTankSceneObjectClass} from "../sceneObjects/tanks/enemyClass.ts";
 
 
 
@@ -69,6 +70,21 @@ new BaseSceneObjectClass().emit();
 new BaseRigSceneObjectClass({material: 'steel'}).emit();
 //base.flickering('brick');
 
+new EnemyTankSceneObjectClass({
+  index: 1,
+  spawnPosition: 1,
+  lvl: 1
+}).emit();
+new EnemyTankSceneObjectClass({
+  index: 1,
+  spawnPosition: 2,
+  lvl: 1
+}).emit();
+new EnemyTankSceneObjectClass({
+  index: 1,
+  spawnPosition: 3,
+  lvl: 1
+}).emit();
 
 
 stage_2().forEach((row, r) => {

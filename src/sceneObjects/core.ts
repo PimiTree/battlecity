@@ -1,7 +1,7 @@
 import type {RenderFn} from "../engine/types/types.ts";
 import type {
-  MovableSceneObjectClassProps, MoveDirection, Point,
-  RectRenderObjectClassProps, RenderObjectClassProps, SceneObjectClassProps
+  Asset, MovableSceneObjectClassProps, MoveDirection,
+  Rect, RenderObjectClassProps, SceneObjectClassProps
 } from "../types/types.ts";
 
 import {sceneState} from "../scene/sceneState.ts";
@@ -34,12 +34,19 @@ export class RenderObjectClass {
     this.hi = props.hi ?? 16;
     this.boxHighlight = props.boxHighlight ?? false;
   }
+  // real size in game px, with descale applied
+  get scaledWi() {
+    return this.wi * this.descale;
+  }
+  get scaledHi() {
+    return this.hi * this.descale;
+  }
   get rect() {
     return {
       x:sceneState.rescale(this.xi + this.dx) + sceneState.xMin,
       y:sceneState.rescale(this.yi + this.dy) + sceneState.yMin,
-      w:this.descale * sceneState.rescale(this.wi),
-      h:this.descale * sceneState.rescale(this.hi)
+      w:sceneState.rescale(this.scaledWi),
+      h:sceneState.rescale(this.scaledHi)
     }
   }
   renderFn(
@@ -106,7 +113,8 @@ export class SceneObjectClass extends RenderObjectClass {
   // type only: a real field would reset the value set by super()
   declare layer: RenderFn[];
   img: HTMLImageElement;
-  framesSet: Point[];
+  framesSet: Asset[];
+  useClassSize: boolean;
   ts: number;
   frameCount: number;
   maxFrame: number;
@@ -120,6 +128,7 @@ export class SceneObjectClass extends RenderObjectClass {
 
     this.img = props.img;
     this.framesSet = props.framesSet;
+    this.useClassSize = props.useClassSize ?? false;
     this.ts = props.ts ?? performance.now();
     this.maxFrame = props.maxFrame ?? props.framesSet.length - 1;
     this.lasts = props.lasts ?? 100;
@@ -149,21 +158,38 @@ export class SceneObjectClass extends RenderObjectClass {
     super.renderFn(ctx, ts);
     this.frameCounter(ts);
   }
-  
+
+  // where to draw the asset: by default in its own size, centered in the collision box
+  getDrawRect(wi: number, hi: number): Rect {
+    const rect = this.rect;
+    const w = this.descale * sceneState.rescale(wi);
+    const h = this.descale * sceneState.rescale(hi);
+
+    return {
+      x: rect.x + (rect.w - w) / 2,
+      y: rect.y + (rect.h - h) / 2,
+      w,
+      h
+    };
+  }
+
   drawFn(
     ctx: CanvasRenderingContext2D,
   ) {
-    const rect = this.rect;
+    const asset = this.framesSet[this.frameCount];
+    const {wi, hi} = this.useClassSize ? this : asset;
+    const {x, y, w, h} = this.getDrawRect(wi, hi);
+
     ctx.drawImage(
       this.img,
-      this.framesSet[this.frameCount][0],
-      this.framesSet[this.frameCount][1],
-      this.wi,
-      this.hi,
-      rect.x,
-      rect.y,
-      rect.w,
-      rect.h
+      asset.point[0],
+      asset.point[1],
+      wi,
+      hi,
+      x,
+      y,
+      w,
+      h
     );
 
     super.drawFn(ctx);

@@ -3,7 +3,7 @@ import type {Effect} from "../lib/reactivity.ts";
 import {TankSceneObjectClass} from "../sceneObjects/tanks/tankClass.ts";
 
 
-export type Frames = Record<MoveDirection, [number, number][]>;
+export type Frames = Record<MoveDirection, Asset[]>;
 
 export type TankFramesSet =  Record<LVL, Frames>;
 
@@ -46,7 +46,9 @@ export type RenderObjectClassProps = {
 
 export type SceneObjectClassProps = RenderObjectClassProps & {
   layer: RenderFn[];
-  framesSet: [number, number][];
+  framesSet: Asset[];
+  // true: crop and draw with wi/hi of the class instead of wi/hi of the asset
+  useClassSize?: boolean;
   img: HTMLImageElement;
   ts?: number;
   frameCount?: number;
@@ -73,3 +75,9 @@ export type TankClassProps = MovableSceneObjectClassProps & {
   bulletSpeed?: number;
 }
 export type Point = [x: number, y: number];
+
+export type Asset = {
+  point: Point;
+  wi: number;
+  hi: number;
+}

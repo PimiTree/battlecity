@@ -1,4 +1,4 @@
-import type {MoveDirection, Point} from "../../types/types.ts";
+import type {Asset, MoveDirection} from "../../types/types.ts";
 import {MovableSceneObjectClass, SceneObjectClass} from "../core.ts";
 import {sprites} from "../../loader/assets.ts";
 import type {RenderFn} from "../../engine/types/types.ts";
@@ -7,7 +7,7 @@ import type {RenderFn} from "../../engine/types/types.ts";
 
 type BasicTerrainSceneObjectClassProps = {
   damageShift: number;
-  framesSet: Point[];
+  framesSet: Asset[];
   xi: number;
   yi: number;
   type: MoveDirection | 'full' | 'downRight' | 'downLeft' | 'topRight' | 'topLeft';
@@ -24,12 +24,12 @@ export class BasicTerrainSceneObjectClass extends SceneObjectClass {
       this.hi -= this.cutShift;
     },
     right: () => {
-      this.framesSet[0][0] += this.cutShift;
+      this.framesSet[0].point[0] += this.cutShift;
       this.dx += this.cutShift;
       this.wi -= this.cutShift;
     },
     down: () => {
-      this.framesSet[0][1] += this.cutShift;
+      this.framesSet[0].point[1] += this.cutShift;
       this.dy += this.cutShift;
       this.hi -= this.cutShift;
     },
@@ -62,6 +62,8 @@ export class BasicTerrainSceneObjectClass extends SceneObjectClass {
       xi: props.xi,
       yi: props.yi,
       framesSet: props.framesSet,
+      // terrain is cut by changing its own wi/hi
+      useClassSize: true,
       wi: 16,
       hi: 16
     }
@@ -97,14 +99,14 @@ export class BasicTerrainSceneObjectClass extends SceneObjectClass {
     }
 
     if (direction === 'right' && this.wi > this.damageShift) {
-      this.framesSet[0][0] += this.damageShift;
+      this.framesSet[0].point[0] += this.damageShift;
       this.dx += this.damageShift;
       this.wi -= this.damageShift;
       return
     }
 
     if (direction === 'down' && this.hi > this.damageShift) {
-      this.framesSet[0][1] += this.damageShift;
+      this.framesSet[0].point[1] += this.damageShift;
       this.dy += this.damageShift;
       this.hi -= this.damageShift;
       return

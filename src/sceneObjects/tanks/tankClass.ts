@@ -1,6 +1,6 @@
 import {MovableSceneObjectClass, SceneObjectClass} from "../core.ts";
 
-import type {LVL, TankClassProps} from "../../types/types.ts";
+import type {LVL, Rect, TankClassProps} from "../../types/types.ts";
 import {BulletSceneObjectClass} from "../bullet/bulletClass.ts";
 import {BoomSceneObjectClass} from "../boom/boomClass.ts";
 import {sceneState} from "../../scene/sceneState.ts";
@@ -17,9 +17,9 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   bulletsSpeed: number;
   prevSpeed: null | number = null;
   steelBlockDestroyAllowed = false;
-  descale= 0.90;
-  wi = 15;
-  hi = 15;
+  descale= 0.85;
+  // wi = 15;
+  // hi = 15;
 
 
   constructor(props: TankClassProps) {
@@ -32,6 +32,11 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
     this.isWatterCollidable = true;
     this.isBrickCollidable = true;
     this.isBaseCollidable = true;
+  }
+
+  // tank fills the whole collision box, otherwise there is a visible gap on contact
+  getDrawRect(): Rect {
+    return this.rect;
   }
 
   renderFn(ctx: CanvasRenderingContext2D, ts: number) {

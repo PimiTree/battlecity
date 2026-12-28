@@ -106,7 +106,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       readonly [number, number],
     ];
 
-    const speedMap = [0.3, 0.55, 0.35, 0.15] as const;
+    const speedMap = [0.20, 0.40, 0.25, 0.15] as const;
 
     const localFramesSet = props.bonusTank ?  bonusTankFramesSet : enemyIndexFramesSets;
     const propsLocal = {
