@@ -102,9 +102,9 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     ] as const;
 
     const initIndexPosition = [
-      [sceneState.tPixelSize * 6,
+      [sceneState.tPixelSize * 9,
         sceneState.tPixelSize * 24],
-      [sceneState.tPixelSize * 18,
+      [sceneState.tPixelSize * 15,
         sceneState.tPixelSize * 24]
     ] as const;
 
@@ -201,7 +201,6 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
   }
 
   destroy(sceneObject?: SceneObjectClass) {
-    console.log(this.lvl)
     if (this.lvl === 4) {
       this.lvl = 3;
       this.applyLVL();

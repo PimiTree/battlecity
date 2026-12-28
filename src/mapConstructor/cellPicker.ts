@@ -11,12 +11,13 @@ import {sceneState} from "../scene/sceneState.ts";
 import {resolveAABBCollision} from "../collision/collision.ts";
 import {bgLayer} from "../layers/layers.ts";
 import {
-  baseRegistry,
   brickSteelRegistry,
-  bulletRegistry, grassRegistry, iceRegistry,
-  tankRegistry,
+  grassRegistry,
+  iceRegistry,
   waterRegistry
 } from "../sceneObjects/objectRegistry.ts";
+import {BasicTerrainSceneObjectClass} from "../sceneObjects/terrain/basicTerrainClass.ts";
+import * as Terrain from "../sceneObjects/terrain/Terrain.ts";
 
 
 type PickerState = {
@@ -29,23 +30,21 @@ type PickerState = {
     | BrickSceneObjectClass 
     | RectObjectClass
     | SceneObjectClass 
-    | null
+    | null;
 }
 
-type MapCellDescription = {
-  class: | 'GrassSceneObjectClass'
+type MapCellDescription =
+    | 'GrassSceneObjectClass'
     | 'SteelSceneObjectClass'
     | 'IceSceneObjectClass'
     | 'WaterSceneObjectClass'
     | 'BrickSceneObjectClass'
-    | 'RectObjectClass'
-    | 'SceneObjectClass',
-}
+    | null;
 
 export const pickerState:PickerState = {value: null, object: null}
 
 export const cellPicker = () => {
-  const map: (MapCellDescription | null)[] = Array.from({ length: 26 }, () => Array.from({ length: 26 }, () => null));
+  const map: MapCellDescription[][] = Array.from({ length: 26 }, () => Array.from({ length: 26 }, () => null));
   const materialPickerArray = [
     new GrassSceneObjectClass({
       xi: sceneState.tPixelSize * 27,
@@ -98,55 +97,32 @@ export const cellPicker = () => {
       ? ({x:xCell, y:yCell}) : null
     
     if (pickerState.value !== null) {
-      // Track does the terrain element is on the map
-      let sceneObjectOnMap: PickerState["object"] = null;
-      waterRegistry.forEach((objectState) => {
-        const isCollidedLocal = resolveAABBCollision({x, y, w: 1, h: 1}, objectState.rect).colliding;
-        if (isCollidedLocal && sceneObjectOnMap === null) sceneObjectOnMap = objectState;
-      })
-      brickSteelRegistry.forEach((objectState) => {
-        const isCollidedLocal = resolveAABBCollision({x, y, w: 1, h: 1}, objectState.rect).colliding;
-        if (isCollidedLocal && sceneObjectOnMap === null) sceneObjectOnMap = objectState;
-      })
-      baseRegistry.forEach((objectState) => {
-        const isCollidedLocal = resolveAABBCollision({x, y, w: 1, h: 1}, objectState.rect).colliding;
-        if (isCollidedLocal && sceneObjectOnMap === null) sceneObjectOnMap = objectState;
-      })
-      tankRegistry.forEach((objectState) => {
-        const isCollidedLocal = resolveAABBCollision({x, y, w: 1, h: 1}, objectState.rect).colliding;
-        if (isCollidedLocal && sceneObjectOnMap === null) sceneObjectOnMap = objectState;
-      })
-      bulletRegistry.forEach((objectState) => {
-        const isCollidedLocal = resolveAABBCollision({x, y, w: 1, h: 1}, objectState.rect).colliding;
-        if (isCollidedLocal && sceneObjectOnMap === null) sceneObjectOnMap = objectState;
-      })
-      grassRegistry.forEach((objectState) => {
-        const isCollidedLocal = resolveAABBCollision({x, y, w: 1, h: 1}, objectState.rect).colliding;
-        if (isCollidedLocal && sceneObjectOnMap === null) sceneObjectOnMap = objectState;
-      })
-      iceRegistry.forEach((objectState) => {
-        const isCollidedLocal = resolveAABBCollision({x, y, w: 1, h: 1}, objectState.rect).colliding;
-        if (isCollidedLocal && sceneObjectOnMap === null) sceneObjectOnMap = objectState;
-      })
-      
+      const terrainOnMap = [
+        ...waterRegistry,
+        ...brickSteelRegistry,
+        ...grassRegistry,
+        ...iceRegistry
+      ]
+        .filter((objectState) => objectState instanceof BasicTerrainSceneObjectClass)
+        .find((objectState) => resolveAABBCollision({x, y, w: 1, h: 1}, objectState.rect).colliding);
 
       if (pickerState.object == null) return;
       
+      if (terrainOnMap !== undefined) {
+        terrainOnMap.objectDestroy();
+        map[yCell][xCell] = null;
+      }
+
       if (pickerState.object.constructor.name !== 'RectObjectClass') {
-        new pickerState.object.constructor({
+        const className = pickerState.object.constructor.name as NonNullable<MapCellDescription>;
+        new Terrain[className]({
           xi: sceneState.tPixelSize * (xCell),
           yi: sceneState.tPixelSize * (yCell),
           type: 'topLeft'
         }).emit();
-        map[yCell][xCell] = {
-          class: pickerState.object.constructor.name
-        } 
-      } 
-      
-      if (sceneObjectOnMap !== null) {
-        sceneObjectOnMap.objectDestroy();
-        map[yCell][xCell] = null;
+        map[yCell][xCell] = className;
       }
+
       console.log(map);
       return;
     }

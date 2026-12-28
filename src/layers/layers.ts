@@ -8,13 +8,10 @@ import type {RenderFn} from "../engine/types/types.ts";
 
 import {UserTankSceneObjectClass} from "../sceneObjects/tanks/userClass.ts";
 
-import {sceneState} from "../scene/sceneState.ts";
 import {BaseSceneObjectClass} from "../sceneObjects/base/baseClass.ts";
 import {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
-import {map_1} from "../maps/maps.ts";
 import {cellPicker} from "../mapConstructor/cellPicker.ts";
 
-import * as Terrain from '../sceneObjects/terrain/Terrain.ts';
 
 
 export const outCanvasLayer: RenderFn[] = [
@@ -69,16 +66,17 @@ new BaseSceneObjectClass().emit();
 new BaseRigSceneObjectClass({material: 'steel'}).emit();
 //base.flickering('brick');
 
-// map_1().forEach((row, r) => {
+
+
+// stage_2().forEach((row, r) => {
 //   row.forEach((cell, c) => {
 //     if (cell === null) return;
-//     console.log(cell.class, Terrain);
-//     new Terrain[cell.class]({
+//     new Terrain[cell]({
 //       xi: sceneState.tPixelSize * c,
 //       yi: sceneState.tPixelSize * r,
 //       type: 'topLeft'
 //     }).emit();
-//   })
-// })
+//   });
+// });
 
 
