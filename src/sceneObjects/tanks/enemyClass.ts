@@ -6,10 +6,12 @@ import {sceneState} from "../../scene/sceneState.ts";
 import {sprites} from "../../loader/assets.ts";
 import {tanksLayer} from "../../layers/layers.ts";
 import {SceneObjectClass} from "../core.ts";
+import {GunBonusSceneObjectClass} from "../bonus/gunClass.ts";
+import {Bonus} from "../bonus/Bonus.ts";
 
 
 
-type UserTankClassProps = {
+type EnemyTankClassProps = {
   index: 1 | 2 | 3 | 4;
   spawnPosition: 1 | 2 | 3;
   lvl: LVL;
@@ -21,8 +23,9 @@ type UserTankClassProps = {
 
 
 export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
-  index: UserTankClassProps['index'];
+  index: EnemyTankClassProps['index'];
   userIndexFramesSets: TankFramesSet;
+  speedMap: readonly [number,number,number,number];
   initIndexPosition: readonly [
     readonly [number, number],
     readonly [number, number],
@@ -41,7 +44,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   fireChance = 0.994;
 
 
-  constructor(props: UserTankClassProps) {
+  constructor(props: EnemyTankClassProps) {
     const enemyIndex = props.index ?? 1;
     const enemyIndexFramesSets = [
       {
@@ -124,11 +127,12 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
     super(propsLocal);
 
     this.index = enemyIndex;
+    this.speedMap = speedMap;
     this.enemyIndexFramesSets = enemyIndexFramesSets;
     this.bonusTankFramesSet = bonusTankFramesSet;
     this.bonusTank = props.bonusTank ?? false;
     this.userIndexFramesSets = localFramesSet[enemyIndex - 1];
-
+    
     this.initIndexPosition = initIndexPosition;
     this.moveDirection = this.movingStep.direction;
     this.isMoving = true;
@@ -152,9 +156,13 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
 
   bonusTankHitServe() {
     if (this.bonusTank) {
-      const roll = Math.random();
-
-      if (roll < 0.9) {
+      const bonusClass=Bonus[Math.round(Math.random() * (Bonus.length - 1))];
+      new bonusClass({
+        xi: sceneState.tPixelSize * Math.round(Math.random() * (sceneState.tCount - 2)),
+        yi: sceneState.tPixelSize * Math.round(Math.random() * (sceneState.tCount - 2)),
+      }).emit()
+      
+      if (Math.random() < 0.9) {
         this.bonusTank = false;
 
         //@ts-ignore I hate this TS behavior of TS - substraction from LVL type gives number type
@@ -184,6 +192,27 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       }, 3000)
     }
   }
+
+  freeze() {
+    clearTimeout(this.freezeTimeout);
+
+    this.speed = 0;
+    this.noFire = true;
+    this.maxFrame = 0;
+    this.movingStep.lasts = Infinity;
+    
+    this.freezeTimeout = setTimeout(() => {
+      this.movingStep.lasts = 0;
+      this.noFire = false;
+      this.speed = this.speedMap[this.index - 1];
+      this.maxFrame = 1;
+    }, 3000)
+  }
+  
+  applyLVL() {
+    this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
+  }
+
 
   AI(ts: number) {
     if (ts - this.stepTs > this.movingStep.lasts) {
@@ -226,7 +255,7 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   } {
     const directionRandom = Math.random();
     return {
-      lasts: Math.random() * 1000,
+      lasts:  Math.random() * 2000,
       direction: directionRandom < 0.25
         ? 'top'
         : directionRandom >= 0.25 && directionRandom < 0.5

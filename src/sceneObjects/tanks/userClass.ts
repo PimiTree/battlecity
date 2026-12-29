@@ -122,8 +122,7 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       yi: initIndexPosition[props.userIndex - 1][1],
       speed: 0.4,
     }
-
-
+    
     super(propsLocal);
     
     this.userIndex = userIndex;
@@ -133,9 +132,22 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     this.initIndexPosition = initIndexPosition;
     this.fireButtonIndexMap = fireButtonIndexMap;
     this.userEffects = userEffects;
-
+    
     this.applyLVL();
   }
+
+  freeze() {
+    clearTimeout(this.freezeTimeout);
+    
+    this.isMoving = false;
+    globalEvents.keydownRef.lock();
+    globalEvents.keyupRef.lock();
+    this.freezeTimeout = setTimeout(() => {
+      globalEvents.keydownRef.unlock();
+      globalEvents.keyupRef.unlock();
+    }, 3000)
+  }
+  
 
   setEvents() {
     this.userEffects.keydownRef.push(

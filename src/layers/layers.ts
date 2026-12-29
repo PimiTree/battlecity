@@ -1,21 +1,22 @@
-import {bgRender} from "../sceneObjects/bg.ts";
-
-import {FPS} from "../engine/loop/fpsIndicator.ts";
-
-import {grid} from "../scene/grid.ts";
-
 import type {RenderFn} from "../engine/types/types.ts";
 
+import {bgRender} from "../sceneObjects/bg.ts";
+import {FPS} from "../engine/loop/fpsIndicator.ts";
 import {UserTankSceneObjectClass} from "../sceneObjects/tanks/userClass.ts";
-
-import {BaseSceneObjectClass} from "../sceneObjects/base/baseClass.ts";
-import {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
-import {cellPicker} from "../mapConstructor/cellPicker.ts";
-import {stage_2} from "../maps/stages.ts";
-import {sceneState} from "../scene/sceneState.ts";
-import * as Terrain from "../sceneObjects/terrain/Terrain.ts";
-import {EnemyTankSceneObjectClass} from "../sceneObjects/tanks/enemyClass.ts";
 import {BonusSceneObjectClass} from "../sceneObjects/bonus/bonusClass.ts";
+import {sceneState} from "../scene/sceneState.ts";
+import {HelmetBonusSceneObjectClass} from "../sceneObjects/bonus/helmetClass.ts";
+import {TankShieldSceneObjectClass} from "../sceneObjects/tanks/tankSheild.ts";
+import {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
+import {ShovelBonusSceneObjectClass} from "../sceneObjects/bonus/shovelClass.ts";
+import {grid} from "../scene/grid.ts";
+import {BaseSceneObjectClass} from "../sceneObjects/base/baseClass.ts";
+import {StarBonusSceneObjectClass} from "../sceneObjects/bonus/starClass.ts";
+import {ClockBonusSceneObjectClass} from "../sceneObjects/bonus/clockClass.ts";
+import {EnemyTankSceneObjectClass} from "../sceneObjects/tanks/enemyClass.ts";
+import {GrenadeBonusSceneObjectClass} from "../sceneObjects/bonus/grenadeClass.ts";
+import {TankBonusSceneObjectClass} from "../sceneObjects/bonus/tankClass.ts";
+import {GunBonusSceneObjectClass} from "../sceneObjects/bonus/gunClass.ts";
 
 
 
@@ -31,7 +32,7 @@ export const bulletsLayer: RenderFn[] = [];
 export const boomLayer: RenderFn[] = [];
 
 export const serviceLayer: RenderFn[] = [
-  //grid
+  grid
 ]
 
 export const lowerTerrain: RenderFn[] = [];
@@ -57,40 +58,41 @@ new UserTankSceneObjectClass({
   //boxHighlight: true,
 }).emit();
 
-new UserTankSceneObjectClass({
+const user2 = new UserTankSceneObjectClass({
   userIndex: 2,
   lvl: 4,
   //boxHighlight: true,
 }).emit();
 
-
-cellPicker();
+//
+// cellPicker();
 
 
 new BaseSceneObjectClass().emit();
 
-
+//
 const base = new BaseRigSceneObjectClass({material: 'steel'}).emit();
-
-
 sceneState.base = base;
-//base.flickering('brick');
+// //base.flickering('brick');
 
-// new EnemyTankSceneObjectClass({
-//   index: 1,
-//   spawnPosition: 1,
-//   lvl: 1
-// }).emit();
-// new EnemyTankSceneObjectClass({
-//   index: 1,
-//   spawnPosition: 2,
-//   lvl: 1
-// }).emit();
-// new EnemyTankSceneObjectClass({
-//   index: 1,
-//   spawnPosition: 3,
-//   lvl: 1
-// }).emit();
+new EnemyTankSceneObjectClass({
+  index: 1,
+  spawnPosition: 1,
+  lvl: 4,
+  bonusTank: true
+}).emit();
+new EnemyTankSceneObjectClass({
+  index: 1,
+  spawnPosition: 2,
+  lvl: 4,
+  bonusTank: true
+}).emit();
+new EnemyTankSceneObjectClass({
+  index: 1,
+  spawnPosition: 3,
+  lvl: 4,
+  bonusTank: true
+}).emit();
 
 
 // stage_2().forEach((row, r) => {
@@ -104,10 +106,9 @@ sceneState.base = base;
 //   });
 // });
 
-new BonusSceneObjectClass({
-  type: 'helmet',
-  xi: sceneState.tPixelSize * 10,
-  yi: sceneState.tPixelSize * 10,
-}).emit()
+
+
+
+
 
 

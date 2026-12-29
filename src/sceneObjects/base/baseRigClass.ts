@@ -19,10 +19,8 @@ const FLICKER_STEPS = [
 const FLICKER_DURATION = 5000;
 
 export class BaseRigSceneObjectClass {
-  topLeft?: SteelSceneObjectClass | BrickSceneObjectClass;
-  topRight?: SteelSceneObjectClass | BrickSceneObjectClass;
-  left?: SteelSceneObjectClass | BrickSceneObjectClass;
-  right?: SteelSceneObjectClass | BrickSceneObjectClass;
+  timeout?: number;
+  rigSceneObjects: (SteelSceneObjectClass | BrickSceneObjectClass)[] = [];
   material: Material;
   materialMap = {
     brick: BrickSceneObjectClass,
@@ -35,6 +33,16 @@ export class BaseRigSceneObjectClass {
     this.material = props.material;
   }
 
+  protectBase() {
+    clearTimeout(this.timeout);
+    
+    this.setMaterial('steel')
+    this.timeout = setTimeout(() => {
+       this.flickering('brick');
+    }, 7000)
+  }
+  
+  
   flickering(endMaterial: Material = this.material) {
     this.stopFlickering();
 
@@ -82,38 +90,32 @@ export class BaseRigSceneObjectClass {
   }
 
   emit() {
-    this.topLeft = new this.materialMap[this.material]({
-      xi: sceneState.tPixelSize * 11,
-      yi: sceneState.tPixelSize * 22,
-      type: 'down'
-    }).emit();
-
-    this.topRight = new this.materialMap[this.material]({
-      xi: sceneState.tPixelSize * 13,
-      yi: sceneState.tPixelSize * 22,
-      type: 'down'
-    }).emit();
-
-    this.left = new this.materialMap[this.material]({
-      xi: sceneState.tPixelSize * 14,
-      yi: sceneState.tPixelSize * 24,
-      type: 'left'
-    }).emit();
-
-    this.right = new this.materialMap[this.material]({
-      xi: sceneState.tPixelSize * 10,
-      yi: sceneState.tPixelSize * 24,
-      type: 'right'
-    }).emit();
-
+    const terrainSeq = [
+      [11,25],
+      [11,24],
+      [11,23],
+      [12,23],
+      [13,23],
+      [14,23],
+      [14,24],
+      [14,25]
+    ];
+    
+    this.rigSceneObjects = terrainSeq.map((point) => {
+      return new this.materialMap[this.material]({
+        xi: sceneState.tPixelSize * point[0],
+        yi: sceneState.tPixelSize * point[1],
+        type: 'topLeft'
+      }).emit() 
+    });
+    
     return this;
   }
 
   private destroyParts() {
-    this.right?.destroy();
-    this.left?.destroy();
-    this.topRight?.destroy();
-    this.topLeft?.destroy();
+    this.rigSceneObjects.forEach((obj) => {
+       obj.objectDestroy();
+    })
   }
 
   destroy() {

@@ -116,7 +116,6 @@ export class RenderObjectClass {
 }
 
 export class SceneObjectClass extends RenderObjectClass {
-  // type only: a real field would reset the value set by super()
   declare layer: RenderFn[];
   img: HTMLImageElement;
   framesSet: Asset[];

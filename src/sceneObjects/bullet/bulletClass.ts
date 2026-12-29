@@ -10,7 +10,7 @@ import {boomLayer} from "../../layers/layers.ts";
 import {bulletRegistry} from "../objectRegistry.ts";
 
 import {BoomSceneObjectClass} from "../boom/boomClass.ts";
-import {MovableSceneObjectClass, SceneObjectClass} from "../core.ts";
+import {MovableSceneObjectClass, type SceneObjectClass} from "../core.ts";
 
 
 export class BulletSceneObjectClass extends MovableSceneObjectClass {
@@ -87,9 +87,15 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
 
     this.lastCollisionObject.forEach((objectState) => {
       if (
-        objectState.constructor.name === 'UserTankSceneObjectClass'
-        || objectState.constructor.name === 'EnemyTankSceneObjectClass'
-        || objectState.constructor.name === 'BaseSceneObjectClass'
+        objectState.constructor.name === 'BaseSceneObjectClass'
+      ) {
+        objectState.destroy();
+      }
+
+      if (
+        !(objectState as TankSceneObjectClass).isShielded &&
+        (objectState.constructor.name === 'UserTankSceneObjectClass'
+        || objectState.constructor.name === 'EnemyTankSceneObjectClass')
       ) {
         objectState.destroy();
       }

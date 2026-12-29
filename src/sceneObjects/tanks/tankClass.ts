@@ -10,6 +10,8 @@ import {resolveAABBCollision} from "../../collision/collision.ts";
 
 
 export class TankSceneObjectClass extends MovableSceneObjectClass {
+  freezeTimeout?: number;
+  noFire = false;
   bulletCount = 0;
   bulletMaxCount = 1;
   lastBulletEmitTs = 0;
@@ -17,11 +19,8 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
   bulletsSpeed: number;
   prevSpeed: null | number = null;
   steelBlockDestroyAllowed = false;
-  descale= 0.85;
-  // wi = 15;
-  // hi = 15;
-
-
+  isShielded = false;
+  
   constructor(props: TankClassProps) {
     super(props);
 
@@ -33,8 +32,7 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
     this.isBrickCollidable = true;
     this.isBaseCollidable = true;
   }
-
-  // tank fills the whole collision box, otherwise there is a visible gap on contact
+  
   getDrawRect(): Rect {
     return this.rect;
   }
@@ -43,8 +41,14 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
     super.renderFn(ctx, ts);
   }
   
+  lvlUp() {
+    if (this.lvl < 4) {
+      this.lvl += 1;
+    }
+  }
+  
   fire() {
-    if (this.bulletCount > 0) return;
+    if (this.bulletCount > 0 || this.noFire) return;
     if (sceneState.ts - this.lastBulletEmitTs <= 200) return;
     
     this.lastBulletEmitTs = sceneState.ts;

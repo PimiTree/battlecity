@@ -1,6 +1,31 @@
+import type {BaseRigSceneObjectClass} from "../sceneObjects/base/baseRigClass.ts";
 
 
-export const sceneState = {
+type SceneStateType = {
+  base: null | BaseRigSceneObjectClass;
+  tCount: number;
+  tPixelSize: number;
+  scale: number;
+  ts: number;
+  ctx: CanvasRenderingContext2D;
+  get size(): number;
+  get xMin(): number;
+  get xMax(): number;
+  get yMin(): number;
+  get yMax(): number;
+  rescale(value: number): number;
+  updateScale(): void;
+  updateCanvasInternalSize(): void;
+  sceneIntersection(rect: {
+    x: number,
+    y: number,
+    w: number,
+    h: number
+  }): {pass: boolean}
+}
+
+export const sceneState: SceneStateType = {
+  base: null,
   tCount: 26,
   tPixelSize: 8,
   scale: 1,
