@@ -17,6 +17,7 @@ type UserTankClassProps = {
 }
 
 export class UserTankSceneObjectClass extends TankSceneObjectClass {
+  prevDirection: MoveDirection | null = null;
   userIndex: 1 | 2;
   userIndexFramesSets: TankFramesSet;
   keysIndexSets: readonly [Set<string>, Set<string>];
@@ -163,7 +164,11 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
 
         this.isMoving = true;
         this.movingInputSequence.push(action);
+        
+        this.prevDirection = this.moveDirection;
         this.moveDirection = action;
+        this.onDirectionChange();
+        
         this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
       },
       ({value: e}) => {
@@ -194,12 +199,27 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
 
           if (lastAction === undefined) return;
 
+          this.prevDirection = this.moveDirection;
           this.moveDirection = lastAction;
+          this.onDirectionChange();
+          
           this.framesSet = this.userIndexFramesSets[this.lvl][this.moveDirection];
         }
       }
     )
     globalEvents.keyupRef.effect(this.userEffects.keyupRef[0])
+  }
+  
+  onDirectionChange() {
+    const xSet = new Set(['lefttop','leftdown', 'righttop', 'rightdown']);
+    const ySet = new Set(['topleft', 'topright', 'downleft', 'downright']);
+    if (xSet.has(this.prevDirection+this.moveDirection)) {
+      
+    }
+
+    if (ySet.has(this.prevDirection+this.moveDirection)) {
+      
+    }
   }
 
   applyLVL() {
