@@ -24,8 +24,6 @@ export class SteelSceneObjectClass extends BasicTerrainSceneObjectClass {
       xi: props.xi,
       yi: props.yi,
       framesSet: [sprites16.steel()[0]],
-      wi: 16,
-      hi: 16,
       damageShift: 8
     }
 
@@ -53,31 +51,7 @@ export class SteelSceneObjectClass extends BasicTerrainSceneObjectClass {
       super.destroy();
     }
 
-    const direction = caller.moveDirection;
-    
-    if (direction === 'top' && this.hi > this.damageShift) {
-      this.hi -= this.damageShift;
-      return
-    }
-
-    if (direction === 'left' && this.wi > this.damageShift) {
-      this.wi -= this.damageShift;
-      return
-    }
-
-    if (direction === 'right' && this.wi > this.damageShift) {
-      this.framesSet[0].point[0] += this.damageShift;
-      this.dx += this.damageShift;
-      this.wi -= this.damageShift;
-      return
-    }
-
-    if (direction === 'down' && this.hi > this.damageShift) {
-      this.framesSet[0].point[1] += this.damageShift;
-      this.dy += this.damageShift;
-      this.hi -= this.damageShift;
-      return
-    }
+    if (this.damage(caller.moveDirection)) return;
 
     super.destroy();
   }

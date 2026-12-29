@@ -80,8 +80,8 @@ export const cellPicker = () => {
       color: 'black',
       xi: sceneState.tPixelSize * 27,
       yi: sceneState.tPixelSize * 20,
-      wi: 8,
-      hi: 8,
+      w: 8,
+      h: 8,
       layer: bgLayer
     }).emit()
   ]

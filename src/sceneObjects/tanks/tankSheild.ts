@@ -30,7 +30,6 @@ export class TankShieldSceneObjectClass extends SceneObjectClass {
     super(localProps);
     
     this.source = props.source;
-    this.descale = props.source.descale;
     this.selfTs = sceneState.ts;
   }
   

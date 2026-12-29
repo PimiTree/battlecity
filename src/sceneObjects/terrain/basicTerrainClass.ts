@@ -20,22 +20,10 @@ export class BasicTerrainSceneObjectClass extends SceneObjectClass {
   type: BasicTerrainSceneObjectClassProps['type'];
   partsMap: Record<BasicTerrainSceneObjectClass['type'], () => void> = {
     full: () =>{},
-    top: () => {
-      this.hi -= this.cutShift;
-    },
-    right: () => {
-      this.framesSet[0].point[0] += this.cutShift;
-      this.dx += this.cutShift;
-      this.wi -= this.cutShift;
-    },
-    down: () => {
-      this.framesSet[0].point[1] += this.cutShift;
-      this.dy += this.cutShift;
-      this.hi -= this.cutShift;
-    },
-    left: () => {
-      this.wi -= this.cutShift;
-    },
+    top: () => this.cut('top', this.cutShift),
+    right: () => this.cut('right', this.cutShift),
+    down: () => this.cut('down', this.cutShift),
+    left: () => this.cut('left', this.cutShift),
     downRight: () => {
       this.partsMap.down();
       this.partsMap.right();
@@ -61,11 +49,7 @@ export class BasicTerrainSceneObjectClass extends SceneObjectClass {
       layer: props.layer,
       xi: props.xi,
       yi: props.yi,
-      framesSet: props.framesSet,
-      // terrain is cut by changing its own wi/hi
-      useClassSize: true,
-      wi: 16,
-      hi: 16
+      framesSet: props.framesSet
     }
 
     super(localProps);
@@ -74,6 +58,40 @@ export class BasicTerrainSceneObjectClass extends SceneObjectClass {
     this.type = props.type;
     this.partsMap[this.type]();
     //this.boxHighlight = true;
+  }
+
+  // cut off a part of the terrain, `side` is the side which stays. Shift is in sprite px
+  cut(side: MoveDirection, shift: number) {
+    const isHorizontal = side === 'left' || side === 'right';
+
+    this.framesSet.forEach((asset) => {
+      if (isHorizontal) {
+        // render size is reduced in the same proportion as the sprite cut
+        asset.w *= (asset.wi - shift) / asset.wi;
+        asset.wi -= shift;
+        if (side === 'right') asset.point[0] += shift;
+      } else {
+        asset.h *= (asset.hi - shift) / asset.hi;
+        asset.hi -= shift;
+        if (side === 'down') asset.point[1] += shift;
+      }
+    });
+
+    const {w, h} = this.framesSet[0];
+    if (side === 'right') this.dx += this.w - w;
+    if (side === 'down') this.dy += this.h - h;
+    this.w = w;
+    this.h = h;
+  }
+
+  // returns false if there is nothing left to cut
+  damage(direction: MoveDirection) {
+    const {wi, hi} = this.framesSet[0];
+    const size = direction === 'left' || direction === 'right' ? wi : hi;
+    if (size <= this.damageShift) return false;
+
+    this.cut(direction, this.damageShift);
+    return true;
   }
 
   destroy(caller?: MovableSceneObjectClass) {
@@ -86,31 +104,7 @@ export class BasicTerrainSceneObjectClass extends SceneObjectClass {
       return;
     }
 
-    const direction = caller.moveDirection;
-
-    if (direction === 'top' && this.hi > this.damageShift) {
-      this.hi -= this.damageShift;
-      return
-    }
-
-    if (direction === 'left' && this.wi > this.damageShift) {
-      this.wi -= this.damageShift;
-      return
-    }
-
-    if (direction === 'right' && this.wi > this.damageShift) {
-      this.framesSet[0].point[0] += this.damageShift;
-      this.dx += this.damageShift;
-      this.wi -= this.damageShift;
-      return
-    }
-
-    if (direction === 'down' && this.hi > this.damageShift) {
-      this.framesSet[0].point[1] += this.damageShift;
-      this.dy += this.damageShift;
-      this.hi -= this.damageShift;
-      return
-    }
+    if (this.damage(caller.moveDirection)) return;
 
     super.destroy();
   }

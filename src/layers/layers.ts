@@ -17,6 +17,8 @@ import {EnemyTankSceneObjectClass} from "../sceneObjects/tanks/enemyClass.ts";
 import {GrenadeBonusSceneObjectClass} from "../sceneObjects/bonus/grenadeClass.ts";
 import {TankBonusSceneObjectClass} from "../sceneObjects/bonus/tankClass.ts";
 import {GunBonusSceneObjectClass} from "../sceneObjects/bonus/gunClass.ts";
+import {stage_2} from "../maps/stages.ts";
+import * as Terrain from "../sceneObjects/terrain/Terrain.ts";
 
 
 
@@ -54,7 +56,7 @@ export const layers: RenderFn[][] = [
 
 new UserTankSceneObjectClass({
   userIndex: 1,
-  lvl: 1,
+  lvl: 2,
   //boxHighlight: true,
 }).emit();
 
@@ -95,16 +97,16 @@ new EnemyTankSceneObjectClass({
 }).emit();
 
 
-// stage_2().forEach((row, r) => {
-//   row.forEach((cell, c) => {
-//     if (cell === null) return;
-//     new Terrain[cell]({
-//       xi: sceneState.tPixelSize * c,
-//       yi: sceneState.tPixelSize * r,
-//       type: 'topLeft'
-//     }).emit();
-//   });
-// });
+stage_2().forEach((row, r) => {
+  row.forEach((cell, c) => {
+    if (cell === null) return;
+    new Terrain[cell]({
+      xi: sceneState.tPixelSize * c,
+      yi: sceneState.tPixelSize * r,
+      type: 'topLeft'
+    }).emit();
+  });
+});
 
 
 

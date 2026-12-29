@@ -23,8 +23,6 @@ export class BoomSceneObjectClass extends SceneObjectClass {
       ts:performance.now(),
       frame: 0,
       img: sprites.sprite.img,
-      wi: 16,
-      hi: 16,
       maxFrame: 2,
       lasts: 60,
       framesSet: sprites16.smallExplosion(),
@@ -39,8 +37,8 @@ export class BoomSceneObjectClass extends SceneObjectClass {
     if (this.type === 'big') {
       this.framesSet = bigExplosion();
       this.maxFrame = this.framesSet.length - 1;
-      this.wi = 32;
-      this.hi = 32;
+      this.w = this.framesSet[0].w;
+      this.h = this.framesSet[0].h;
       this.xi -= 8;
       this.yi -= 8;
     }

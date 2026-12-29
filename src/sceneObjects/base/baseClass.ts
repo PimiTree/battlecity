@@ -18,9 +18,7 @@ export class BaseSceneObjectClass extends SceneObjectClass {
       layer: lowerTerrain,
       xi: sceneState.tPixelSize * 12,
       yi: sceneState.tPixelSize * 24,
-      framesSet: [sprites16.base()[0]],
-      wi: 16,
-      hi: 16
+      framesSet: [sprites16.base()[0]]
     }
 
     super(localProps);

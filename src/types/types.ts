@@ -28,8 +28,8 @@ export type RectRenderObjectClassProps = {
   color: string;
   xi?: number;
   yi?: number;
-  wi?: number;
-  hi?: number;
+  w?: number;
+  h?: number;
   boxHighlight?: boolean;
 }
 
@@ -39,16 +39,14 @@ export type RenderObjectClassProps = {
   yi?: number;
   dx?: number;
   dy?: number;
-  wi?: number;
-  hi?: number;
+  w?: number;
+  h?: number;
   boxHighlight?: boolean;
 }
 
 export type SceneObjectClassProps = RenderObjectClassProps & {
   layer: RenderFn[];
   framesSet: Asset[];
-  // true: crop and draw with wi/hi of the class instead of wi/hi of the asset
-  useClassSize?: boolean;
   img: HTMLImageElement;
   ts?: number;
   frameCount?: number;
@@ -78,6 +76,10 @@ export type Point = [x: number, y: number];
 
 export type Asset = {
   point: Point;
+  // size of the cut in the sprite, in sprite px
   wi: number;
   hi: number;
+  // render size, in game px (multiplied only by the scene scale)
+  w: number;
+  h: number;
 }

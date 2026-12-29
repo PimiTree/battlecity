@@ -42,9 +42,7 @@ export class BonusSceneObjectClass extends MovableSceneObjectClass {
       layer: bonusLayer,
       xi: props.xi,
       yi: props.yi,
-      framesSet: [typeMap[props.type]],
-      wi: 16,
-      hi: 16
+      framesSet: [typeMap[props.type]]
     }
 
     super(localProps);

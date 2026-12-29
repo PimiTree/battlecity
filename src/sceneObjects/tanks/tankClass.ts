@@ -1,6 +1,6 @@
 import {MovableSceneObjectClass, SceneObjectClass} from "../core.ts";
 
-import type {LVL, Rect, TankClassProps} from "../../types/types.ts";
+import type {LVL, TankClassProps} from "../../types/types.ts";
 import {BulletSceneObjectClass} from "../bullet/bulletClass.ts";
 import {BoomSceneObjectClass} from "../boom/boomClass.ts";
 import {sceneState} from "../../scene/sceneState.ts";
@@ -33,10 +33,6 @@ export class TankSceneObjectClass extends MovableSceneObjectClass {
     this.isBaseCollidable = true;
   }
   
-  getDrawRect(): Rect {
-    return this.rect;
-  }
-
   renderFn(ctx: CanvasRenderingContext2D, ts: number) {
     super.renderFn(ctx, ts);
   }

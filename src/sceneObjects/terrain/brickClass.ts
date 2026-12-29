@@ -22,8 +22,6 @@ export class BrickSceneObjectClass extends BasicTerrainSceneObjectClass {
       xi: props.xi,
       yi: props.yi,
       framesSet: [sprites16.brick()[0]],
-      wi: 16,
-      hi: 16,
       damageShift: 4
     }
 

@@ -23,12 +23,12 @@ export class RenderObjectClass {
   yi: number;
   dx: number;
   dy: number;
-  wi: number;
-  hi: number;
+  // size of the object box (collisions, highlight) in game px
+  w: number;
+  h: number;
   layer?: RenderFn[];
   boundRenderFn: RenderFn | null = null;
   boxHighlight: boolean;
-  descale: number = 1;
   
   constructor(props: RenderObjectClassProps) {
     this.layer = props.layer;
@@ -36,23 +36,16 @@ export class RenderObjectClass {
     this.yi = props.yi ?? 0;
     this.dx = props.dx ?? 0;
     this.dy = props.dy ?? 0;
-    this.wi = props.wi ?? 16;
-    this.hi = props.hi ?? 16;
+    this.w = props.w ?? 16;
+    this.h = props.h ?? 16;
     this.boxHighlight = props.boxHighlight ?? false;
-  }
-  // real size in game px, with descale applied
-  get scaledWi() {
-    return this.wi * this.descale;
-  }
-  get scaledHi() {
-    return this.hi * this.descale;
   }
   get rect() {
     return {
       x:sceneState.rescale(this.xi + this.dx) + sceneState.xMin,
       y:sceneState.rescale(this.yi + this.dy) + sceneState.yMin,
-      w:sceneState.rescale(this.scaledWi),
-      h:sceneState.rescale(this.scaledHi)
+      w:sceneState.rescale(this.w),
+      h:sceneState.rescale(this.h)
     }
   }
   renderFn(
@@ -119,7 +112,6 @@ export class SceneObjectClass extends RenderObjectClass {
   declare layer: RenderFn[];
   img: HTMLImageElement;
   framesSet: Asset[];
-  useClassSize: boolean;
   ts: number;
   frameCount: number;
   maxFrame: number;
@@ -129,11 +121,15 @@ export class SceneObjectClass extends RenderObjectClass {
   registry?: typeof tankRegistry | typeof bulletRegistry | typeof waterRegistry;
   
   constructor(props: SceneObjectClassProps) {
-    super(props);
+    // by default the box has the render size of the first frame
+    super({
+      ...props,
+      w: props.w ?? props.framesSet[0].w,
+      h: props.h ?? props.framesSet[0].h
+    });
 
     this.img = props.img;
     this.framesSet = props.framesSet;
-    this.useClassSize = props.useClassSize ?? false;
     this.ts = props.ts ?? performance.now();
     this.maxFrame = props.maxFrame ?? props.framesSet.length - 1;
     this.lasts = props.lasts ?? 100;
@@ -164,11 +160,11 @@ export class SceneObjectClass extends RenderObjectClass {
     this.frameCounter(ts);
   }
 
-  // where to draw the asset: by default in its own size, centered in the collision box
-  getDrawRect(wi: number, hi: number): Rect {
+  // where to draw the asset: in its render size, centered in the object box
+  getDrawRect(asset: Asset): Rect {
     const rect = this.rect;
-    const w = this.descale * sceneState.rescale(wi);
-    const h = this.descale * sceneState.rescale(hi);
+    const w = sceneState.rescale(asset.w);
+    const h = sceneState.rescale(asset.h);
 
     return {
       x: rect.x + (rect.w - w) / 2,
@@ -182,15 +178,14 @@ export class SceneObjectClass extends RenderObjectClass {
     ctx: CanvasRenderingContext2D,
   ) {
     const asset = this.framesSet[this.frameCount];
-    const {wi, hi} = this.useClassSize ? this : asset;
-    const {x, y, w, h} = this.getDrawRect(wi, hi);
+    const {x, y, w, h} = this.getDrawRect(asset);
 
     ctx.drawImage(
       this.img,
       asset.point[0],
       asset.point[1],
-      wi,
-      hi,
+      asset.wi,
+      asset.hi,
       x,
       y,
       w,

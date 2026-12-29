@@ -16,7 +16,6 @@ import {MovableSceneObjectClass, type SceneObjectClass} from "../core.ts";
 export class BulletSceneObjectClass extends MovableSceneObjectClass {
   source: TankSceneObjectClass;
   framesSets: Frames;
-  descale = 1.2;
 
   constructor(props: BulletClassProps) {
     
@@ -28,13 +27,16 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
       left: [bullet[3]],
     }
     
+    // box is a square with the bullet length as a side, so it is the same for every direction
+    const boxSize = Math.max(bullet[0].w, bullet[0].h);
+
     const localProps = {
       ...props,
       img: sprites.sprite.img,
       framesSet: framesSets[props.source.moveDirection],
       layer: boomLayer,
-      wi: 4,
-      hi: 4,
+      w: boxSize,
+      h: boxSize,
       boxHighlight: true,
       speed: props.speed,
       isMoving: true,
@@ -57,16 +59,16 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
   }
   sideCorrectionMap = {
     top: () => {
-      return [this.source.xi + this.source.dx + this.source.scaledWi/2 - this.scaledWi/2, this.source.yi + this.source.dy - this.scaledHi];
+      return [this.source.xi + this.source.dx + this.source.w/2 - this.w/2, this.source.yi + this.source.dy - this.h];
     },
     left: () => {
-      return [this.source.xi + this.source.dx - this.scaledWi, this.source.yi + this.source.dy + this.source.scaledHi/2 - this.scaledHi/2];
+      return [this.source.xi + this.source.dx - this.w, this.source.yi + this.source.dy + this.source.h/2 - this.h/2];
     },
     right: () => {
-      return [this.source.xi + this.source.dx + this.source.scaledWi, this.source.yi + this.source.dy + this.source.scaledHi/2 - this.scaledHi/2];
+      return [this.source.xi + this.source.dx + this.source.w, this.source.yi + this.source.dy + this.source.h/2 - this.h/2];
     },
     down: () => {
-      return [this.source.xi + this.source.dx + this.source.scaledWi/2 - this.scaledWi/2, this.source.yi + this.source.dy + this.source.scaledHi];
+      return [this.source.xi + this.source.dx + this.source.w/2 - this.w/2, this.source.yi + this.source.dy + this.source.h];
     }
   }
 
@@ -116,8 +118,8 @@ export class BulletSceneObjectClass extends MovableSceneObjectClass {
     this.source.bulletCount -= 1;
 
     new BoomSceneObjectClass({
-      xi: this.xi + this.dx + this.scaledWi / 2 - 8,
-      yi: this.yi + this.dy + this.scaledHi / 2 - 8,
+      xi: this.xi + this.dx + this.w / 2 - 8,
+      yi: this.yi + this.dy + this.h / 2 - 8,
       type: 'small'
     }).emit();
     
