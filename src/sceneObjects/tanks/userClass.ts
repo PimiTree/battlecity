@@ -7,6 +7,9 @@ import {globalEvents} from "../../contols/globalInputWatchers.ts";
 import {sprites} from "../../loader/assets.ts";
 import {tanksLayer} from "../../layers/layers.ts";
 import {SceneObjectClass} from "../core.ts";
+import {brickSteelRegistry, grassRegistry, iceRegistry, waterRegistry} from "../objectRegistry.ts";
+import {BasicTerrainSceneObjectClass} from "../terrain/basicTerrainClass.ts";
+import {resolveAABBCollision} from "../../collision/collision.ts";
 
 
 
@@ -211,15 +214,57 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
   }
   
   onDirectionChange() {
-    const xSet = new Set(['lefttop','leftdown', 'righttop', 'rightdown']);
-    const ySet = new Set(['topleft', 'topright', 'downleft', 'downright']);
-    if (xSet.has(this.prevDirection+this.moveDirection)) {
-      
+    // const xSet = new Set(['lefttop','leftdown', 'righttop', 'rightdown']);
+    // const ySet = new Set(['topleft', 'topright', 'downleft', 'downright']);
+    // if (xSet.has(this.prevDirection+this.moveDirection)) {
+    //
+    // }
+    //
+    // if (ySet.has(this.prevDirection+this.moveDirection)) {
+    //
+    // }
+
+
+
+    if (this.prevDirection+this.moveDirection === 'topleft') {
+      const {x, y, w, h} = this.getDrawRect();
+
+      const nearestBrickList = Array.from(brickSteelRegistry)
+        .reduce((list, objectState) => {
+          objectState.boxHighlight = false;
+          const collising = resolveAABBCollision({x: x - sceneState.rescale(4), y: y, w, h}, objectState.getDrawRect()).colliding;
+
+          if (collising) list.push(objectState);
+          return list;
+        }, [] as SceneObjectClass[]);
+      const nearestBrick = nearestBrickList[0];
+
+      if (nearestBrick) {
+        const brickRect = nearestBrick?.getDrawRect();
+        if (brickRect) {
+          const upperestBrickList = Array.from(brickSteelRegistry)
+            .reduce((list, objectState) => {
+              objectState.boxHighlight = false;
+              const collising = resolveAABBCollision(objectState.getDrawRect(), {x: brickRect.x + sceneState.rescale(4), y: brickRect.y - brickRect.h + 1, w: 2, h: 2 }).colliding;
+
+              if (collising) list.push(objectState);
+              return list;
+            }, []);
+          const upperestBrick = upperestBrickList[0];
+
+          if (upperestBrick) return;
+          nearestBrick.boxHighlight = true;
+
+          const tY = this.yi + this.dy + this.h;
+          const brickY = nearestBrick.yi;
+          if (tY - brickY > nearestBrick.h * 0.7) return;
+          this.dy -= tY - brickY;
+          console.log(tY, brickY, tY - brickY)
+        }
+      }
+
     }
 
-    if (ySet.has(this.prevDirection+this.moveDirection)) {
-      
-    }
   }
 
   applyLVL() {

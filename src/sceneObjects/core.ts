@@ -161,8 +161,9 @@ export class SceneObjectClass extends RenderObjectClass {
   }
 
   // where to draw the asset: in its render size, centered in the object box
-  getDrawRect(asset: Asset): Rect {
+  getDrawRect(): Rect {
     const rect = this.rect;
+    const asset = this.framesSet[this.frameCount];
     const w = sceneState.rescale(asset.w);
     const h = sceneState.rescale(asset.h);
 
@@ -170,7 +171,8 @@ export class SceneObjectClass extends RenderObjectClass {
       x: rect.x + (rect.w - w) / 2,
       y: rect.y + (rect.h - h) / 2,
       w,
-      h
+      h,
+      asset
     };
   }
 
@@ -178,7 +180,7 @@ export class SceneObjectClass extends RenderObjectClass {
     ctx: CanvasRenderingContext2D,
   ) {
     const asset = this.framesSet[this.frameCount];
-    const {x, y, w, h} = this.getDrawRect(asset);
+    const {x, y, w, h} = this.getDrawRect();
 
     ctx.drawImage(
       this.img,

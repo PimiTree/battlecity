@@ -34,7 +34,7 @@ export const bulletsLayer: RenderFn[] = [];
 export const boomLayer: RenderFn[] = [];
 
 export const serviceLayer: RenderFn[] = [
-  grid
+  //grid
 ]
 
 export const lowerTerrain: RenderFn[] = [];
@@ -76,25 +76,25 @@ new BaseSceneObjectClass().emit();
 const base = new BaseRigSceneObjectClass({material: 'steel'}).emit();
 sceneState.base = base;
 // //base.flickering('brick');
-
-new EnemyTankSceneObjectClass({
-  index: 1,
-  spawnPosition: 1,
-  lvl: 4,
-  bonusTank: true
-}).emit();
-new EnemyTankSceneObjectClass({
-  index: 1,
-  spawnPosition: 2,
-  lvl: 4,
-  bonusTank: true
-}).emit();
-new EnemyTankSceneObjectClass({
-  index: 1,
-  spawnPosition: 3,
-  lvl: 4,
-  bonusTank: true
-}).emit();
+//
+// new EnemyTankSceneObjectClass({
+//   index: 1,
+//   spawnPosition: 1,
+//   lvl: 4,
+//   bonusTank: true
+// }).emit();
+// new EnemyTankSceneObjectClass({
+//   index: 1,
+//   spawnPosition: 2,
+//   lvl: 4,
+//   bonusTank: true
+// }).emit();
+// new EnemyTankSceneObjectClass({
+//   index: 1,
+//   spawnPosition: 3,
+//   lvl: 4,
+//   bonusTank: true
+// }).emit();
 
 
 stage_2().forEach((row, r) => {

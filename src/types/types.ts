@@ -21,6 +21,7 @@ export interface Rect {
   y: number;
   w: number;
   h: number;
+  asset: Asset;
 }
 
 
