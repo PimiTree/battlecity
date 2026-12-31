@@ -214,52 +214,55 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
   }
   
   onDirectionChange() {
-    // const xSet = new Set(['lefttop','leftdown', 'righttop', 'rightdown']);
-    // const ySet = new Set(['topleft', 'topright', 'downleft', 'downright']);
-    // if (xSet.has(this.prevDirection+this.moveDirection)) {
-    //
-    // }
-    //
-    // if (ySet.has(this.prevDirection+this.moveDirection)) {
-    //
-    // }
-
-
-
-    if (this.prevDirection+this.moveDirection === 'topleft') {
+    const directionComp = this.prevDirection+this.moveDirection;
+    if (
+      directionComp === 'topleft'
+      || directionComp === 'topright'
+    ) {
       const {x, y, w, h} = this.getDrawRect();
+      const shift = sceneState.rescale(4);
 
       const nearestBrickList = Array.from(brickSteelRegistry)
         .reduce((list, objectState) => {
           objectState.boxHighlight = false;
-          const collising = resolveAABBCollision({x: x - sceneState.rescale(4), y: y, w, h}, objectState.getDrawRect()).colliding;
-
-          if (collising) list.push(objectState);
+          const virtualCornerBlockMap = {
+            topleft: {x: x - shift, y: y, w, h},
+            topright: {x: x + shift, y: y, w, h},
+          }
+          
+          const colliding = resolveAABBCollision(virtualCornerBlockMap[directionComp], objectState.getDrawRect()).colliding;
+          if (colliding) list.push(objectState);
+          
           return list;
         }, [] as SceneObjectClass[]);
+      
       const nearestBrick = nearestBrickList[0];
-
       if (nearestBrick) {
         const brickRect = nearestBrick?.getDrawRect();
         if (brickRect) {
           const upperestBrickList = Array.from(brickSteelRegistry)
             .reduce((list, objectState) => {
-              objectState.boxHighlight = false;
-              const collising = resolveAABBCollision(objectState.getDrawRect(), {x: brickRect.x + sceneState.rescale(4), y: brickRect.y - brickRect.h + 1, w: 2, h: 2 }).colliding;
-
-              if (collising) list.push(objectState);
+              const virtualNextBlock = {
+                topleft: {x: brickRect.x + shift, y: brickRect.y - brickRect.h + 1, w: 2, h: 2 },
+                topright: {x: brickRect.x - shift, y: brickRect.y - brickRect.h + 1, w: 2, h: 2 },
+              }
+              const colliding = resolveAABBCollision(objectState.getDrawRect(), virtualNextBlock[directionComp]).colliding;
+              if (colliding) list.push(objectState);
+              
               return list;
-            }, []);
+            }, [] as SceneObjectClass[]);
+          
           const upperestBrick = upperestBrickList[0];
-
           if (upperestBrick) return;
+          
           nearestBrick.boxHighlight = true;
 
           const tY = this.yi + this.dy + this.h;
           const brickY = nearestBrick.yi;
+          
           if (tY - brickY > nearestBrick.h * 0.7) return;
-          this.dy -= tY - brickY;
-          console.log(tY, brickY, tY - brickY)
+          
+          this.dy = ((this.dy - (tY - brickY) - 0.25) | 0) - 0.01;  // 0.01 magic correction number
         }
       }
 
