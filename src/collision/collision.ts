@@ -13,7 +13,7 @@ interface CollisionVector {
   // penetration: number;
 }
 
-export function resolveAABBCollision(a: Rect, b: Rect): CollisionVector {
+export function resolveAABBCollision(a: Omit<Rect, 'asset'>, b: Omit<Rect, 'asset'>): CollisionVector {
   const aCx = a.x + a.w / 2;
   const aCy = a.y + a.h / 2;
   const bCx = b.x + b.w / 2;

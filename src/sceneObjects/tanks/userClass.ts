@@ -1,5 +1,5 @@
 import {TankSceneObjectClass} from "./tankClass.ts";
-import type {LVL, MoveDirection, TankFramesSet, UsersEffects} from "../../types/types.ts";
+import type {LVL, MoveDirection, Rect, TankFramesSet, UsersEffects} from "../../types/types.ts";
 
 import {getTank} from "../../loader/assetMapping.ts";
 import {sceneState} from "../../scene/sceneState.ts";
@@ -212,90 +212,55 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     )
     globalEvents.keyupRef.effect(this.userEffects.keyupRef[0])
   }
-  
+
   onDirectionChange() {
-    const directionComp = this.prevDirection+this.moveDirection;
-    if (
-      directionComp === 'topleft' ||
-      directionComp === 'downleft' ||
-      directionComp === 'topright' ||
-      directionComp === 'downright'
-    ) {
-      const {x, y, w, h} = this.getDrawRect();
-      const shift = sceneState.rescale(4);
+    if (this.prevDirection === null) return;
+    // module level
+    const X = { axis: 'x', pos: 'xi', delta: 'dx', size: 'w' } as const;
+    const Y = { axis: 'y', pos: 'yi', delta: 'dy', size: 'h' } as const;
 
+    const DIRECTIONS = {
+      top:   { ...Y, sign: -1 },
+      down:  { ...Y, sign: 1 },
+      left:  { ...X, sign: -1 },
+      right: { ...X, sign: 1 },
+    } as const;
 
-      const virtualCornerBlockMap = {
-        topleft: {x: x - shift, y: y, w, h},
-        downleft: {x: x - shift, y: y, w, h},
-        topright: {x: x + shift, y: y, w, h},
-        downright: {x: x + shift, y: y, w, h},
-      }
-      const nearestBrickList = Array.from(brickSteelRegistry)
-        .reduce((list, objectState) => {
-          objectState.boxHighlight = false;
+    const MAX_OVERLAP = 0.75;
+    const SNAP_GAP = 0.01;
+    
+    const from = DIRECTIONS[this.prevDirection];
+    const to = DIRECTIONS[this.moveDirection];
+    if (!from || !to || from.axis === to.axis) return;
 
-          const colliding = resolveAABBCollision(virtualCornerBlockMap[directionComp], objectState.getDrawRect()).colliding;
-          if (colliding) list.push(objectState);
-          
-          return list;
-        }, [] as SceneObjectClass[]);
-      
-      const nearestBrick = nearestBrickList[0];
-      if (nearestBrick) {
-        const brickRect = nearestBrick?.getDrawRect();
-        if (brickRect) {
+    const bricks = Array.from(brickSteelRegistry);
+    const findHit = (rect: Omit<Rect, 'asset'>) =>
+      bricks.find((b) => resolveAABBCollision(rect, b.getDrawRect()).colliding);
 
-          const virtualNextBlock = {
-            topleft: {x: brickRect.x + shift, y: brickRect.y - brickRect.h + 1, w: 2, h: 2 },
-            downleft: {x: brickRect.x + shift, y: brickRect.y + shift + brickRect.h, w: 2, h: 2 },
-            topright: {x: brickRect.x - shift, y: brickRect.y - brickRect.h + 1, w: 2, h: 2 },
-            downright: {x: brickRect.x - shift, y: brickRect.y + shift + brickRect.h, w: 2, h: 2 },
-          }
-          const upperestBrickList = Array.from(brickSteelRegistry)
-            .reduce((list, objectState) => {
-              const colliding = resolveAABBCollision(objectState.getDrawRect(), virtualNextBlock[directionComp]).colliding;
-              if (colliding) list.push(objectState);
-              
-              return list;
-            }, [] as SceneObjectClass[]);
-          
-          const upperestBrick = upperestBrickList[0];
-          if (upperestBrick) return;
+    const shift = sceneState.rescale(4);
+    bricks.forEach((b) => { b.boxHighlight = false; });
+    
+    const { x, y, w, h } = this.getDrawRect();
+    const probe = { x, y, w, h };
+    probe[to.axis] += to.sign * shift;
+    
+    const brick = findHit(probe);
+    if (!brick) return;
+    
+    const r = brick.getDrawRect();
+    const neighbour = { x: r.x + shift, y: r.y + shift, w: 2, h: 2 };
+    neighbour[from.axis] += from.sign * r[from.size];
+    if (findHit(neighbour)) return;
 
-          nearestBrick.boxHighlight = true;
+    brick.boxHighlight = true;
+    
+    const { pos, delta, size, sign } = from;
+    const target = brick[pos] + (sign > 0 ? brick[size] : -this[size]);
+    const offset = target - this[pos];
+    if (sign * (offset - this[delta]) > brick.h * MAX_OVERLAP) return;
 
-
-          if (
-            directionComp === 'topleft'
-            || directionComp === 'topright'
-          ) {
-            const tY = this.yi + this.dy + this.h;
-            const brickY = nearestBrick.yi;
-
-            if (tY - brickY > nearestBrick.h * 0.7) return;
-
-            this.dy = ((this.dy - (tY - brickY) - 0.25) | 0) - 0.01;  // 0.01 magic correction number
-          }
-
-          if (
-            directionComp === 'downleft' ||
-            directionComp === 'downright'
-          ) {
-            const tY = this.yi + this.dy;
-            const brickY = nearestBrick.yi + nearestBrick.h;
-
-
-            if (brickY - tY > nearestBrick.h * 0.7) return;
-
-            this.dy = ((this.dy + (brickY - tY)) | 0) + 0.01;  // 0.01 magic correction number
-            console.log(this.dy);
-          }
-        }
-      }
-
-    }
-
+    const bias = this.prevDirection === 'top' ? 0.25 : 0;
+    this[delta] = Math.trunc(offset - bias) + sign * SNAP_GAP;
   }
 
   applyLVL() {
