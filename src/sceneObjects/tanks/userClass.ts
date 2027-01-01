@@ -216,20 +216,25 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
   onDirectionChange() {
     const directionComp = this.prevDirection+this.moveDirection;
     if (
-      directionComp === 'topleft'
-      || directionComp === 'topright'
+      directionComp === 'topleft' ||
+      directionComp === 'downleft' ||
+      directionComp === 'topright' ||
+      directionComp === 'downright'
     ) {
       const {x, y, w, h} = this.getDrawRect();
       const shift = sceneState.rescale(4);
 
+
+      const virtualCornerBlockMap = {
+        topleft: {x: x - shift, y: y, w, h},
+        downleft: {x: x - shift, y: y, w, h},
+        topright: {x: x + shift, y: y, w, h},
+        downright: {x: x + shift, y: y, w, h},
+      }
       const nearestBrickList = Array.from(brickSteelRegistry)
         .reduce((list, objectState) => {
           objectState.boxHighlight = false;
-          const virtualCornerBlockMap = {
-            topleft: {x: x - shift, y: y, w, h},
-            topright: {x: x + shift, y: y, w, h},
-          }
-          
+
           const colliding = resolveAABBCollision(virtualCornerBlockMap[directionComp], objectState.getDrawRect()).colliding;
           if (colliding) list.push(objectState);
           
@@ -240,12 +245,15 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       if (nearestBrick) {
         const brickRect = nearestBrick?.getDrawRect();
         if (brickRect) {
+
+          const virtualNextBlock = {
+            topleft: {x: brickRect.x + shift, y: brickRect.y - brickRect.h + 1, w: 2, h: 2 },
+            downleft: {x: brickRect.x + shift, y: brickRect.y + shift + brickRect.h, w: 2, h: 2 },
+            topright: {x: brickRect.x - shift, y: brickRect.y - brickRect.h + 1, w: 2, h: 2 },
+            downright: {x: brickRect.x - shift, y: brickRect.y + shift + brickRect.h, w: 2, h: 2 },
+          }
           const upperestBrickList = Array.from(brickSteelRegistry)
             .reduce((list, objectState) => {
-              const virtualNextBlock = {
-                topleft: {x: brickRect.x + shift, y: brickRect.y - brickRect.h + 1, w: 2, h: 2 },
-                topright: {x: brickRect.x - shift, y: brickRect.y - brickRect.h + 1, w: 2, h: 2 },
-              }
               const colliding = resolveAABBCollision(objectState.getDrawRect(), virtualNextBlock[directionComp]).colliding;
               if (colliding) list.push(objectState);
               
@@ -254,15 +262,35 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
           
           const upperestBrick = upperestBrickList[0];
           if (upperestBrick) return;
-          
+
           nearestBrick.boxHighlight = true;
 
-          const tY = this.yi + this.dy + this.h;
-          const brickY = nearestBrick.yi;
-          
-          if (tY - brickY > nearestBrick.h * 0.7) return;
-          
-          this.dy = ((this.dy - (tY - brickY) - 0.25) | 0) - 0.01;  // 0.01 magic correction number
+
+          if (
+            directionComp === 'topleft'
+            || directionComp === 'topright'
+          ) {
+            const tY = this.yi + this.dy + this.h;
+            const brickY = nearestBrick.yi;
+
+            if (tY - brickY > nearestBrick.h * 0.7) return;
+
+            this.dy = ((this.dy - (tY - brickY) - 0.25) | 0) - 0.01;  // 0.01 magic correction number
+          }
+
+          if (
+            directionComp === 'downleft' ||
+            directionComp === 'downright'
+          ) {
+            const tY = this.yi + this.dy;
+            const brickY = nearestBrick.yi + nearestBrick.h;
+
+
+            if (brickY - tY > nearestBrick.h * 0.7) return;
+
+            this.dy = ((this.dy + (brickY - tY)) | 0) + 0.01;  // 0.01 magic correction number
+            console.log(this.dy);
+          }
         }
       }
 
