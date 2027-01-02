@@ -1,35 +1,30 @@
 import {TankSceneObjectClass} from "./tankClass.ts";
-import type {LVL, MoveDirection, Rect, TankFramesSet, UsersEffects} from "../../types/types.ts";
+import type {LVL, MoveDirection, TankFramesSet, UsersEffects} from "../../types/types.ts";
 
 import {getTank} from "../../loader/assetMapping.ts";
-import {sceneState} from "../../scene/sceneState.ts";
+
 import {globalEvents} from "../../contols/globalInputWatchers.ts";
 import {sprites} from "../../loader/assets.ts";
 import {tanksLayer} from "../../layers/layers.ts";
 import {SceneObjectClass} from "../core.ts";
-import {brickSteelRegistry, grassRegistry, iceRegistry, waterRegistry} from "../objectRegistry.ts";
-import {BasicTerrainSceneObjectClass} from "../terrain/basicTerrainClass.ts";
-import {resolveAABBCollision} from "../../collision/collision.ts";
+
 
 
 
 type UserTankClassProps = {
+  xi: number;
+  yi: number;
   userIndex: 1 | 2;
   lvl?: LVL;
   boxHighlight?: boolean;
 }
 
 export class UserTankSceneObjectClass extends TankSceneObjectClass {
-  prevDirection: MoveDirection | null = null;
   userIndex: 1 | 2;
   userIndexFramesSets: TankFramesSet;
   keysIndexSets: readonly [Set<string>, Set<string>];
   actionIndexMap
     : readonly [Record<string, MoveDirection>, Record<string, MoveDirection>];
-  initIndexPosition: readonly [
-    readonly [number, number],
-    readonly [number, number]
-  ];
   fireButtonIndexMap: string[];
   userEffects: UsersEffects;
 
@@ -105,13 +100,6 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       }
     ] as const;
 
-    const initIndexPosition = [
-      [sceneState.tPixelSize * 9,
-        sceneState.tPixelSize * 24],
-      [sceneState.tPixelSize * 15,
-        sceneState.tPixelSize * 24]
-    ] as const;
-
     const fireButtonIndexMap = ['ShiftLeft', 'ShiftRight'];
 
     const userEffects = {keydownRef: [], keyupRef: []};
@@ -122,8 +110,8 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       layer: tanksLayer,
       framesSet: userIndexFramesSets[userIndex - 1][props.lvl ? props.lvl : 1]['top'],
      // userIndex: props.userIndex ?? 1,
-      xi: initIndexPosition[props.userIndex - 1][0],
-      yi: initIndexPosition[props.userIndex - 1][1],
+      xi: props.xi,
+      yi: props.yi,
       speed: 0.4,
     }
     
@@ -133,7 +121,6 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
     this.userIndexFramesSets = userIndexFramesSets[userIndex - 1];
     this.keysIndexSets = keysIndexSets;
     this.actionIndexMap = actionIndexMap;
-    this.initIndexPosition = initIndexPosition;
     this.fireButtonIndexMap = fireButtonIndexMap;
     this.userEffects = userEffects;
     
@@ -211,56 +198,6 @@ export class UserTankSceneObjectClass extends TankSceneObjectClass {
       }
     )
     globalEvents.keyupRef.effect(this.userEffects.keyupRef[0])
-  }
-
-  onDirectionChange() {
-    if (this.prevDirection === null) return;
-    // module level
-    const X = { axis: 'x', pos: 'xi', delta: 'dx', size: 'w' } as const;
-    const Y = { axis: 'y', pos: 'yi', delta: 'dy', size: 'h' } as const;
-
-    const DIRECTIONS = {
-      top:   { ...Y, sign: -1 },
-      down:  { ...Y, sign: 1 },
-      left:  { ...X, sign: -1 },
-      right: { ...X, sign: 1 },
-    } as const;
-
-    const MAX_OVERLAP = 0.75;
-    const SNAP_GAP = 0.01;
-    
-    const from = DIRECTIONS[this.prevDirection];
-    const to = DIRECTIONS[this.moveDirection];
-    if (!from || !to || from.axis === to.axis) return;
-
-    const bricks = Array.from(brickSteelRegistry);
-    const findHit = (rect: Omit<Rect, 'asset'>) =>
-      bricks.find((b) => resolveAABBCollision(rect, b.getDrawRect()).colliding);
-
-    const shift = sceneState.rescale(4);
-    bricks.forEach((b) => { b.boxHighlight = false; });
-    
-    const { x, y, w, h } = this.getDrawRect();
-    const probe = { x, y, w, h };
-    probe[to.axis] += to.sign * shift;
-    
-    const brick = findHit(probe);
-    if (!brick) return;
-    
-    const r = brick.getDrawRect();
-    const neighbour = { x: r.x + shift, y: r.y + shift, w: 2, h: 2 };
-    neighbour[from.axis] += from.sign * r[from.size];
-    if (findHit(neighbour)) return;
-
-    brick.boxHighlight = true;
-    
-    const { pos, delta, size, sign } = from;
-    const target = brick[pos] + (sign > 0 ? brick[size] : -this[size]);
-    const offset = target - this[pos];
-    if (sign * (offset - this[delta]) > brick.h * MAX_OVERLAP) return;
-
-    const bias = this.prevDirection === 'top' ? 0.25 : 0;
-    this[delta] = Math.trunc(offset - bias) + sign * SNAP_GAP;
   }
 
   applyLVL() {

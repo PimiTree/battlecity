@@ -19,6 +19,7 @@ import {TankBonusSceneObjectClass} from "../sceneObjects/bonus/tankClass.ts";
 import {GunBonusSceneObjectClass} from "../sceneObjects/bonus/gunClass.ts";
 import {stage_2} from "../maps/stages.ts";
 import * as Terrain from "../sceneObjects/terrain/Terrain.ts";
+import {SpawnSceneObjectClass} from "../sceneObjects/spawn/spawnClass.ts";
 
 
 
@@ -54,17 +55,23 @@ export const layers: RenderFn[][] = [
 ]
 
 
-new UserTankSceneObjectClass({
-  userIndex: 1,
-  lvl: 2,
-  //boxHighlight: true,
-}).emit();
 
-const user2 = new UserTankSceneObjectClass({
-  userIndex: 2,
-  lvl: 4,
-  //boxHighlight: true,
-}).emit();
+new SpawnSceneObjectClass({index: 2, lvl: 2, type:'user'}).emit();
+new SpawnSceneObjectClass({index: 1, lvl: 4, type:'user'}).emit();
+new SpawnSceneObjectClass({spawnPosition: 1, index: 1, lvl: 3, type:'enemy'}).emit();
+new SpawnSceneObjectClass({spawnPosition: 2, index: 2, lvl: 3, type:'enemy'}).emit();
+new SpawnSceneObjectClass({spawnPosition: 3, index: 3, lvl: 3, type:'enemy'}).emit();
+// new UserTankSceneObjectClass({
+//   userIndex: 1,
+//   lvl: 2,
+//   //boxHighlight: true,
+// }).emit();
+//
+// new UserTankSceneObjectClass({
+//   userIndex: 2,
+//   lvl: 4,
+//   //boxHighlight: true,
+// }).emit();
 
 //
 // cellPicker();

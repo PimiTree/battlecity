@@ -31,6 +31,8 @@ export class TankShieldSceneObjectClass extends SceneObjectClass {
     
     this.source = props.source;
     this.selfTs = sceneState.ts;
+    this.w = this.source.w;
+    this.h = this.source.h;
   }
   
   emit() {

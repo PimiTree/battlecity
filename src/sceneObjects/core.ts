@@ -113,12 +113,14 @@ export class SceneObjectClass extends RenderObjectClass {
   img: HTMLImageElement;
   framesSet: Asset[];
   ts: number;
+  initTs: number;
   frameCount: number;
   maxFrame: number;
   lasts: number;
   destroyAtLastFrame: boolean = false;
   destroyOnCollision: boolean = false;
-  registry?: typeof tankRegistry | typeof bulletRegistry | typeof waterRegistry;
+  registry?: typeof tankRegistry | typeof bulletRegistry;
+  maxLasts = Infinity;
   
   constructor(props: SceneObjectClassProps) {
     // by default the box has the render size of the first frame
@@ -131,6 +133,7 @@ export class SceneObjectClass extends RenderObjectClass {
     this.img = props.img;
     this.framesSet = props.framesSet;
     this.ts = props.ts ?? performance.now();
+    this.initTs = this.ts;
     this.maxFrame = props.maxFrame ?? props.framesSet.length - 1;
     this.lasts = props.lasts ?? 100;
     this.destroyAtLastFrame = props.destroyAtLastFrame ?? false;
@@ -140,7 +143,9 @@ export class SceneObjectClass extends RenderObjectClass {
     ts: number,
     countIf: boolean = true
   ) {
-    if (!countIf || (ts - this.ts) < this.lasts) return;
+    if (!countIf || (ts - this.ts) < this.lasts) {
+      return;
+    }
 
     if (this.frameCount + 1 > this.maxFrame) {
       this.frameCount = 0;
@@ -152,12 +157,21 @@ export class SceneObjectClass extends RenderObjectClass {
    
     this.ts = ts;
   }
+
+  maxLastsDestroy(ts: number) {
+    if (this.maxLasts === Infinity) return;
+    if (ts - this.initTs < this.maxLasts) return;
+
+    this.destroy();
+  }
+
   renderFn(
     ctx: CanvasRenderingContext2D,
     ts: number
   ) {
     super.renderFn(ctx, ts);
     this.frameCounter(ts);
+    this.maxLastsDestroy(ts);
   }
 
   // where to draw the asset: in its render size, centered in the object box
@@ -210,9 +224,11 @@ export class SceneObjectClass extends RenderObjectClass {
   }
   
   addToCollidableRegistries() {
+    //@ts-ignore
     this.registry?.add(this);
   }
   removeFromCollidableRegistry() {
+    //@ts-ignore
     this.registry?.delete(this);
   }
 }

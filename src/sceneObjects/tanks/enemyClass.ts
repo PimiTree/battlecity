@@ -6,14 +6,14 @@ import {sceneState} from "../../scene/sceneState.ts";
 import {sprites} from "../../loader/assets.ts";
 import {tanksLayer} from "../../layers/layers.ts";
 import {SceneObjectClass} from "../core.ts";
-import {GunBonusSceneObjectClass} from "../bonus/gunClass.ts";
 import {Bonus} from "../bonus/Bonus.ts";
 
 
 
 type EnemyTankClassProps = {
+  xi: number;
+  yi: number;
   index: 1 | 2 | 3 | 4;
-  spawnPosition: 1 | 2 | 3;
   lvl: LVL;
   bonusTank?: boolean;
   boxHighlight?: boolean;
@@ -26,11 +26,6 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   index: EnemyTankClassProps['index'];
   userIndexFramesSets: TankFramesSet;
   speedMap: readonly [number,number,number,number];
-  initIndexPosition: readonly [
-    readonly [number, number],
-    readonly [number, number],
-    readonly [number, number],
-  ];
   bonusTank: boolean;
   enemyIndexFramesSets;
   bonusTankFramesSet;
@@ -99,15 +94,6 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       }
     ]
 
-    const initIndexPosition = [
-      [0,0],
-      [sceneState.tPixelSize * 12, 0],
-      [sceneState.tPixelSize * 24, 0]
-    ] as [
-      readonly [number, number],
-      readonly [number, number],
-      readonly [number, number],
-    ];
 
     const speedMap = [0.20, 0.40, 0.25, 0.15] as const;
 
@@ -118,8 +104,6 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
       layer: tanksLayer,
       framesSet: localFramesSet[enemyIndex - 1][props.lvl]['down'],
      // userIndex: props.userIndex ?? 1,
-      xi: initIndexPosition[props.spawnPosition - 1][0],
-      yi: initIndexPosition[props.spawnPosition - 1][1],
       speed: speedMap[enemyIndex - 1],
       lvl: props.lvl,
     }
@@ -132,10 +116,10 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
     this.bonusTankFramesSet = bonusTankFramesSet;
     this.bonusTank = props.bonusTank ?? false;
     this.userIndexFramesSets = localFramesSet[enemyIndex - 1];
-    
-    this.initIndexPosition = initIndexPosition;
+
     this.moveDirection = this.movingStep.direction;
     this.isMoving = true;
+    this.applyLVL();
   }
 
   destroy(sceneObject?: SceneObjectClass) {
@@ -217,9 +201,11 @@ export class EnemyTankSceneObjectClass extends TankSceneObjectClass {
   AI(ts: number) {
     if (ts - this.stepTs > this.movingStep.lasts) {
       this.movingStep = this.generateStep();
+      this.prevDirection = this.moveDirection;
       this.moveDirection = this.movingStep.direction;
       this.stepTs = ts;
       this.framesSet =this.userIndexFramesSets[this.lvl][this.moveDirection];
+      this.onDirectionChange();
     }
   }
 
